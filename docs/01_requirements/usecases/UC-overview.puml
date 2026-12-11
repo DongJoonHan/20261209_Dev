@@ -1,0 +1,56 @@
+@startuml UC-overview
+' SRS-ECL 0.2 - Use Case overview (SWE.1)
+left to right direction
+skinparam packageStyle rectangle
+
+actor "운전자" as Driver
+actor "차량 신호\n(Vehicle)" as Vehicle <<system>>
+actor "평가 주기 타이머\n(20 ms)" as Timer <<time>>
+actor "구동기 모델" as Actuator <<system>>
+actor "표시 장치\n(Web 시뮬레이터)" as Display <<system>>
+actor "검증자\n(PC/SIL 하네스)" as Verifier
+
+rectangle "전자식 차일드락 제어 SW" {
+  usecase "UC-013\n평가 주기마다 출력 결정" as UC13
+  usecase "UC-005\n입력 유효성·freshness 검증" as UC5
+  usecase "UC-001\n운전자 잠금/해제 명령 처리" as UC1
+  usecase "UC-002\n주행 시 자동 잠금" as UC2
+  usecase "UC-003\n후측방 접근위험 시 해제 억제" as UC3
+  usecase "UC-004\n충돌 시 긴급 해제" as UC4
+  usecase "UC-006\n센서 고장 시 출력 유지" as UC6
+  usecase "UC-007\n화재·과온·성인 탑승 시 강제 해제" as UC7
+  usecase "UC-008\nISOFIX 연결 시 강제 잠금" as UC8
+  usecase "UC-009\n시동 꺼짐 시 해제" as UC9
+  usecase "UC-010\n상태·결정 이유 조회" as UC10
+  usecase "UC-011\n결정 이력 기록·조회" as UC11
+  usecase "UC-012\n결정 재현 검증" as UC12
+}
+
+Timer --> UC13
+Vehicle --> UC5
+Vehicle --> UC2
+Vehicle --> UC3
+Vehicle --> UC4
+Vehicle --> UC6
+Vehicle --> UC7
+Vehicle --> UC8
+Vehicle --> UC9
+Driver --> UC1
+Display --> UC10
+Verifier --> UC11
+Verifier --> UC12
+UC13 --> Actuator
+
+UC13 ..> UC5 : <<include>>
+UC13 ..> UC11 : <<include>>
+UC1 ..> UC13 : <<extend>>
+UC2 ..> UC13 : <<extend>>
+UC3 ..> UC13 : <<extend>>\n(접근위험 TRUE: 도어 LOCK)
+UC4 ..> UC13 : <<extend>>
+UC6 ..> UC13 : <<extend>>
+UC7 ..> UC13 : <<extend>>
+UC8 ..> UC13 : <<extend>>
+UC9 ..> UC13 : <<extend>>
+UC3 ..> UC1 : <<extend>>\n(접근위험 도어 RELEASE 명령:\n억제·override 기록)
+UC12 ..> UC13 : <<include>>
+@enduml
