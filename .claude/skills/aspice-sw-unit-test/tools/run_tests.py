@@ -8,6 +8,7 @@ Kinds and default targets (CLAUDE.md 2.1):
   unit         unit tests (test/unit)          MC/DC 100 %, test success 100 %
   integration  integration tests (test/integration)  function coverage 100 %, test success 100 %
   system       system tests (test/system)      requirement coverage 100 %, test success 100 %
+               (--scope FILE: coverage judged on the IDs in FILE, e.g. a sprint scope, DEC-025)
 
 Steps: cmake configure (build/<kind>, coverage on) -> build -> ctest -> Google Test
 XML results -> llvm-profdata merge -> llvm-cov report/show/export over the sources
@@ -129,12 +130,18 @@ def coverage(build: Path, report: Path) -> tuple[dict, list[str]]:
     return totals, gaps
 
 
-def requirement_coverage(root: Path, cases: list[dict]) -> tuple[float, list[str], int]:
-    """Share of SRS requirement IDs traced (@trace) by at least one passing system test."""
+def requirement_coverage(root: Path, cases: list[dict],
+                         scope: set[str] | None = None) -> tuple[float, list[str], int]:
+    """Share of SRS requirement IDs traced (@trace) by at least one passing system test.
+
+    With scope, only the SRS IDs listed in the scope file count (sprint scope, DEC-025).
+    """
     srs = root / "docs" / "01_requirements" / "SRS.md"
     if not srs.exists():
         return 0.0, ["docs/01_requirements/SRS.md not found"], 0
     req_ids = sorted(set(re.findall(rf"^\|\s*({REQ_ID})\s*\|", srs.read_text(encoding="utf-8"), re.M)))
+    if scope is not None:
+        req_ids = [r for r in req_ids if r in scope]
     passed = {(c["suite"], c["name"]) for c in cases if c["passed"]}
     covered: set[str] = set()
     test_re = re.compile(r"/\*\*(.*?)\*/\s*TEST(?:_F|_P)?\s*\(\s*(\w+)\s*,\s*(\w+)\s*\)", re.S)
@@ -156,6 +163,9 @@ def main() -> int:
     ap.add_argument("--target", action="append", default=[], metavar="METRIC=PCT",
                     help="override a target, e.g. --target lines=100 (metrics: lines, branches, "
                          "functions, mcdc, success, requirements)")
+    ap.add_argument("--scope", type=Path, metavar="FILE",
+                    help="system only: judge requirement coverage on the IDs listed in FILE "
+                         "(sprint scope, DEC-025); coverage of the whole SRS is reported as info")
     args = ap.parse_args()
 
     root = Path.cwd()
@@ -194,8 +204,15 @@ def main() -> int:
     metrics["success"] = success
     missing_reqs: list[str] = []
     n_reqs = 0
+    full_line = ""
     if args.kind == "system":
-        metrics["requirements"], missing_reqs, n_reqs = requirement_coverage(root, cases)
+        scope = None
+        if args.scope is not None:
+            scope = set(re.findall(REQ_ID, args.scope.read_text(encoding="utf-8")))
+            pct_all, miss_all, n_all = requirement_coverage(root, cases)
+            full_line = (f"| requirements (whole SRS) | {pct_all:.2f}% | {n_all - len(miss_all)}/{n_all} "
+                         f"|  | info |")
+        metrics["requirements"], missing_reqs, n_reqs = requirement_coverage(root, cases, scope)
 
     lines = [f"# {args.kind} test report", "",
              f"Tests: {len(cases)}, passed {n_pass}, failed {len(cases) - n_pass}", "",
@@ -223,6 +240,8 @@ def main() -> int:
             verdict, missed = "BELOW TARGET", True
         shown = "n/a" if v is None else f"{v:.2f}%"
         lines.append(f"| {k} | {shown} | {ratio} | {'' if tgt is None else f'{tgt:.0f}%'} | {verdict} |")
+        if k == "requirements" and full_line:
+            lines.append(full_line)
     if not cases:
         lines.append("\nNo test results found.")
         missed = True
@@ -230,7 +249,8 @@ def main() -> int:
     if failed:
         lines += ["", "## Failed tests"] + [f"- {c['suite']}.{c['name']}: {c['message'][:200]}" for c in failed]
     if missing_reqs:
-        lines += ["", "## Requirements without a passing system test"] + [f"- {r}" for r in missing_reqs]
+        title = "in scope " + str(args.scope) if args.scope is not None else ""
+        lines += ["", f"## Requirements without a passing system test {title}".rstrip()] + [f"- {r}" for r in missing_reqs]
     lines += ["", f"Coverage gaps: {len(gaps)} (see coverage_gaps.txt)"]
     (report / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 

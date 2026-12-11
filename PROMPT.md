@@ -106,3 +106,7 @@
 ### 2026-12-11 · Jenkins 설치 (Docker)
 - **프롬프트:** 이 PC에 Docker 있어. 여기에 Jenkins 설치하고 기본 설정까지 해줘. 계정 알려주고.
 - **답변 요약:** `D:\Childlock\jenkins`에 Dockerfile, plugins.txt, casc.yaml(JCasC), compose.yaml, .env를 만들어 Jenkins LTS(JDK 21)를 컨테이너 `jenkins`로 실행함(포트 8080, 50000, 볼륨 `jenkins_jenkins_home`). 설치 마법사를 건너뛰고 관리자 계정 `admin`, 행렬 권한, 시간대 Asia/Seoul, 기본 플러그인을 설정함. 비밀번호는 .env에 둠. 첫 기동 때 JCasC crumbIssuer 설정 오류를 고쳐 다시 시작했고, 로그인, 관리 화면 접근, 잘못된 비밀번호 거부(401), 익명 접근 거부(403), 플러그인 100개 활성을 확인함.
+
+### 2026-12-11 · 스프린트 1 이후 단계 리뷰 생략
+- **프롬프트:** 이번 이터레이션의 이후 단계에서는 리뷰는 수행하지 말고 진행해.
+- **답변 요약:** DEC-024(승인)로 기록하고 리뷰 없이 스프린트 1을 끝까지 진행함. SWE.1: REV-001 결함 13건을 조치해 SRS 0.2(SWR-027~034 추가, command_result, 12단계 우선순위, 시간 기준), Use Case·다이어그램·추적성을 갱신하고 제안 결정 DEC-015~023, OQ-015~017을 기록함. SWE.2: SWA 0.1(ChildLock·InputValidator·Arbiter ASIL B, DecisionLog QM), 인터페이스 헤더, 의존성 위반 0. SWE.3: 범위 모듈 6개 상세 설계(SWD 3개). 구현: TDD(RED 15 실패 → GREEN 15 통과), 품질 게이트 4개 PASS. SWE.4: 단위 66개(실행 82) MC/DC 100%. SWE.5: 상향식 3단계 통합 15개, 함수 커버리지 100%. SWE.6: Excel 명세(44 TC)와 시스템 테스트 44개 통과, 스프린트 범위 요구사항 17/17. 시스템 커버리지를 스프린트 범위로 판정하는 `run_tests.py --scope`를 추가하고 DEC-025(제안)로 기록함. 단계마다 커밋함(push 안 함). 사용자에게 스프린트 확인을 요청함.

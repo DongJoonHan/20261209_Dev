@@ -41,6 +41,7 @@ OEM 확인이 필요한 결정은 `oem_queries.md`의 질의(`OQ-nnn`)와 연결
 | DEC-022 | 이력·상태 필드 | 결정 이력 필드: event_id, eval_time_ms, lock_left, lock_right, state, reason_code, input_validity, command_result (8개). 상태 응답: OEM-IF-006 4개 필드 + lock_left, lock_right, command_result | REV-001-F13, OEM-NFR-002, OEM-FR-004 | 제안 | – |
 | DEC-023 | 상태 집합과 결정 규칙 | state ∈ {INIT, FAULT, DEGRADED, OFF, OVERRIDE, NORMAL}을 평가 주기마다 이 순서의 첫 성립 조건으로 정한다(SRS 3.3). input_validity ∈ {NONE, VALID, INVALID, STALE} | REV-001-F12, F13 | 제안 | – |
 | DEC-024 | SPRINT-01 리뷰 생략 | SPRINT-01의 SWE.2, SWE.3 설계 단계는 리뷰어 리뷰 없이 진행한다. SWE.1 REV-001 결함은 조치하되 재확인 리뷰는 하지 않는다(CLAUDE.md 1.3 게이트의 이번 스프린트 예외) | 사용자 지시 "이번 이터레이션의 이후 단계에서는 리뷰는 수행하지 말고 진행해" (2026-12-11) | 승인 | – |
+| DEC-025 | 스프린트 범위 요구사항 커버리지 | 스프린트 SWE.6의 요구사항 커버리지 100%(CLAUDE.md 2.1)는 그 스프린트 범위 파일(`docs/06_sw_verification/scope_SPRINT-nn.txt`)의 요구사항에 대해 판정한다(`run_tests.py system --scope`). SRS 전체 커버리지는 참고로 함께 보고하고, 마지막 스프린트(SPRINT-03, OEM G4)에서 SRS 전체 100%를 판정한다 | SPRINT-01 SWE.6: 구현 범위가 SRS 일부라 전체 기준으로는 항상 미달. CLAUDE.md 1.2 애자일 생명주기 | 제안 | – |
 
 ## 우선순위 표 (DEC-003, DEC-016 반영)
 

@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 |------|------|
 | 문서 ID | TRACE-ECL |
-| 버전 | 0.6 (SPRINT-01 SWE.5 통합 테스트 열) |
+| 버전 | 0.7 (SPRINT-01 SWE.6 열까지) |
 | 입력 | `OEM-SWR-001` Rev 1.0, SRS-ECL 0.2, SWA-ECL 0.1, `docs/00_project/decisions.md` |
 | 상태 | 검토 완료 (REV-001 조치, DEC-024) |
 
@@ -13,20 +13,20 @@
 
 | 상위 요구 | SW 요구 | UC | 컴포넌트 / 인터페이스 | 모듈 | 함수 (파일) | 단위 테스트 | 통합 테스트 | SWE.6 |
 |-----------|---------|----|------------------------|------|-------------|-------------|-------------|-------|
-| OEM-SR-001 | SWR-007, SWR-008, SWR-025, SWR-031, NFR-Q-001 | UC-001, UC-002, UC-003, UC-004, UC-006, UC-007, UC-008, UC-009, UC-013 | COMP-Arbiter / IF-Arbiter | MOD-ArbiterRules, MOD-Arbiter, MOD-ChildLock | ArbiterRules_DecideDoor, Rule_* (arbiter_rules.c)<br>Arbiter_* (arbiter.c)<br>ChildLock_Init, ChildLock_Step (childlock.c) | UT-Arbiter, UT-ArbiterRules, UT-ChildLock (5장) | IT-009, IT-015 |  |
-| OEM-SR-002 | SWR-005, SWR-006, SWR-009, SWR-025, SWR-027 | UC-001, UC-002, UC-003, UC-004, UC-006, UC-007, UC-008, UC-009, UC-013 | COMP-Arbiter / IF-Arbiter | MOD-ArbiterRules, MOD-Arbiter, MOD-ChildLock | ArbiterRules_DecideDoor, Rule_* (arbiter_rules.c)<br>Arbiter_* (arbiter.c)<br>ChildLock_Init, ChildLock_Step (childlock.c) | UT-Arbiter, UT-ArbiterRules, UT-ChildLock (5장) | IT-009, IT-015 |  |
-| OEM-SR-003 | SWR-013, SWR-022, SWR-024, SWR-032, SWR-033, NFR-Q-002, NFR-Q-006 | UC-001, UC-002, UC-003, UC-004, UC-005, UC-006, UC-007, UC-008, UC-009, UC-013 | COMP-InputValidator / IF-InputValidator<br>COMP-Arbiter / IF-Arbiter | MOD-Freshness, MOD-ArbiterRules, MOD-Arbiter, MOD-FieldCheck, MOD-InputValidator | Freshness_* (freshness.c)<br>ArbiterRules_DecideDoor, Rule_* (arbiter_rules.c)<br>Arbiter_* (arbiter.c)<br>FieldCheck_* (field_check.c)<br>InputValidator_*, IV_* (input_validator.c) | UT-Arbiter, UT-ArbiterRules, UT-FieldCheck, UT-Freshness, UT-InputValidator (5장) | IT-001, IT-002, IT-003, IT-005, IT-007, IT-011, IT-012, IT-013, IT-014 |  |
-| OEM-SR-004 | SWR-021, SWR-025, SWR-033, NFR-Q-006 | UC-001, UC-002, UC-003, UC-004, UC-006, UC-007, UC-008, UC-009, UC-013 | COMP-Arbiter / IF-Arbiter | MOD-ArbiterRules, MOD-Arbiter, MOD-ChildLock, MOD-Freshness | ArbiterRules_DecideDoor, Rule_* (arbiter_rules.c)<br>Arbiter_* (arbiter.c)<br>ChildLock_Init, ChildLock_Step (childlock.c)<br>Freshness_* (freshness.c) | UT-Arbiter, UT-ArbiterRules, UT-ChildLock, UT-Freshness, UT-InputValidator (5장) | IT-005, IT-009, IT-011, IT-012, IT-015 |  |
-| OEM-FR-001 | SWR-001, SWR-002, SWR-004 | UC-001, UC-002, UC-008 | COMP-Arbiter / IF-Arbiter | MOD-ArbiterRules, MOD-Arbiter | ArbiterRules_DecideDoor, Rule_* (arbiter_rules.c)<br>Arbiter_* (arbiter.c) | UT-Arbiter, UT-ArbiterRules, UT-InputValidator (5장) | IT-004, IT-008, IT-009, IT-013 |  |
-| OEM-FR-002 | SWR-003 | UC-002 | COMP-Arbiter / IF-Arbiter | MOD-ArbiterRules | ArbiterRules_DecideDoor, Rule_* (arbiter_rules.c) | UT-Arbiter, UT-ArbiterRules, UT-FieldCheck (5장) | IT-001, IT-006 |  |
-| OEM-FR-003 | SWR-006, SWR-033 | UC-001, UC-003, UC-006, UC-009, UC-013 | COMP-Arbiter / IF-Arbiter | MOD-Freshness, MOD-Arbiter | Freshness_* (freshness.c)<br>Arbiter_* (arbiter.c) | UT-Arbiter, UT-ArbiterRules, UT-Freshness, UT-InputValidator (5장) | IT-005, IT-011, IT-012 |  |
+| OEM-SR-001 | SWR-007, SWR-008, SWR-025, SWR-031, NFR-Q-001 | UC-001, UC-002, UC-003, UC-004, UC-006, UC-007, UC-008, UC-009, UC-013 | COMP-Arbiter / IF-Arbiter | MOD-ArbiterRules, MOD-Arbiter, MOD-ChildLock | ArbiterRules_DecideDoor, Rule_* (arbiter_rules.c)<br>Arbiter_* (arbiter.c)<br>ChildLock_Init, ChildLock_Step (childlock.c) | UT-Arbiter, UT-ArbiterRules, UT-ChildLock (5장) | IT-009, IT-015 | 2건 (7장) |
+| OEM-SR-002 | SWR-005, SWR-006, SWR-009, SWR-025, SWR-027 | UC-001, UC-002, UC-003, UC-004, UC-006, UC-007, UC-008, UC-009, UC-013 | COMP-Arbiter / IF-Arbiter | MOD-ArbiterRules, MOD-Arbiter, MOD-ChildLock | ArbiterRules_DecideDoor, Rule_* (arbiter_rules.c)<br>Arbiter_* (arbiter.c)<br>ChildLock_Init, ChildLock_Step (childlock.c) | UT-Arbiter, UT-ArbiterRules, UT-ChildLock (5장) | IT-009, IT-015 | 2건 (7장) |
+| OEM-SR-003 | SWR-013, SWR-022, SWR-024, SWR-032, SWR-033, NFR-Q-002, NFR-Q-006 | UC-001, UC-002, UC-003, UC-004, UC-005, UC-006, UC-007, UC-008, UC-009, UC-013 | COMP-InputValidator / IF-InputValidator<br>COMP-Arbiter / IF-Arbiter | MOD-Freshness, MOD-ArbiterRules, MOD-Arbiter, MOD-FieldCheck, MOD-InputValidator | Freshness_* (freshness.c)<br>ArbiterRules_DecideDoor, Rule_* (arbiter_rules.c)<br>Arbiter_* (arbiter.c)<br>FieldCheck_* (field_check.c)<br>InputValidator_*, IV_* (input_validator.c) | UT-Arbiter, UT-ArbiterRules, UT-FieldCheck, UT-Freshness, UT-InputValidator (5장) | IT-001, IT-002, IT-003, IT-005, IT-007, IT-011, IT-012, IT-013, IT-014 | 28건 (7장) |
+| OEM-SR-004 | SWR-021, SWR-025, SWR-033, NFR-Q-006 | UC-001, UC-002, UC-003, UC-004, UC-006, UC-007, UC-008, UC-009, UC-013 | COMP-Arbiter / IF-Arbiter | MOD-ArbiterRules, MOD-Arbiter, MOD-ChildLock, MOD-Freshness | ArbiterRules_DecideDoor, Rule_* (arbiter_rules.c)<br>Arbiter_* (arbiter.c)<br>ChildLock_Init, ChildLock_Step (childlock.c)<br>Freshness_* (freshness.c) | UT-Arbiter, UT-ArbiterRules, UT-ChildLock, UT-Freshness, UT-InputValidator (5장) | IT-005, IT-009, IT-011, IT-012, IT-015 | 8건 (7장) |
+| OEM-FR-001 | SWR-001, SWR-002, SWR-004 | UC-001, UC-002, UC-008 | COMP-Arbiter / IF-Arbiter | MOD-ArbiterRules, MOD-Arbiter | ArbiterRules_DecideDoor, Rule_* (arbiter_rules.c)<br>Arbiter_* (arbiter.c) | UT-Arbiter, UT-ArbiterRules, UT-InputValidator (5장) | IT-004, IT-008, IT-009, IT-013 | 5건 (7장) |
+| OEM-FR-002 | SWR-003 | UC-002 | COMP-Arbiter / IF-Arbiter | MOD-ArbiterRules | ArbiterRules_DecideDoor, Rule_* (arbiter_rules.c) | UT-Arbiter, UT-ArbiterRules, UT-FieldCheck (5장) | IT-001, IT-006 | 4건 (7장) |
+| OEM-FR-003 | SWR-006, SWR-033 | UC-001, UC-003, UC-006, UC-009, UC-013 | COMP-Arbiter / IF-Arbiter | MOD-Freshness, MOD-Arbiter | Freshness_* (freshness.c)<br>Arbiter_* (arbiter.c) | UT-Arbiter, UT-ArbiterRules, UT-Freshness, UT-InputValidator (5장) | IT-005, IT-011, IT-012 | 5건 (7장) |
 | OEM-FR-004 | SWR-014, SWR-015 | UC-010 | COMP-ChildLock / IF-ChildLock |  |  |  |  |  |
-| OEM-FR-005 | SWR-017, SWR-025 | UC-001, UC-002, UC-003, UC-004, UC-006, UC-007, UC-008, UC-009, UC-013 | COMP-Arbiter / IF-Arbiter | MOD-ArbiterRules, MOD-Arbiter, MOD-ChildLock | ArbiterRules_DecideDoor, Rule_* (arbiter_rules.c)<br>Arbiter_* (arbiter.c)<br>ChildLock_Init, ChildLock_Step (childlock.c) | UT-Arbiter, UT-ArbiterRules, UT-ChildLock (5장) | IT-009, IT-015 |  |
-| OEM-FR-006 | SWR-018, SWR-025 | UC-001, UC-002, UC-003, UC-004, UC-006, UC-007, UC-008, UC-009, UC-013 | COMP-Arbiter / IF-Arbiter | MOD-ArbiterRules, MOD-Arbiter, MOD-ChildLock | ArbiterRules_DecideDoor, Rule_* (arbiter_rules.c)<br>Arbiter_* (arbiter.c)<br>ChildLock_Init, ChildLock_Step (childlock.c) | UT-Arbiter, UT-ArbiterRules, UT-ChildLock (5장) | IT-009, IT-015 |  |
-| OEM-FR-007 | SWR-020, SWR-025, SWR-026, SWR-030, SWR-033 | UC-001, UC-002, UC-003, UC-004, UC-006, UC-007, UC-008, UC-009, UC-010, UC-011, UC-013 | COMP-Arbiter / IF-Arbiter<br>COMP-ChildLock / IF-ChildLock<br>COMP-InputValidator / IF-InputValidator<br>COMP-DecisionLog / IF-DecisionLog | MOD-ArbiterRules, MOD-Arbiter, MOD-ChildLock, MOD-Freshness | ArbiterRules_DecideDoor, Rule_* (arbiter_rules.c)<br>Arbiter_* (arbiter.c)<br>ChildLock_Init, ChildLock_Step (childlock.c)<br>Freshness_* (freshness.c) | UT-Arbiter, UT-ArbiterRules, UT-ChildLock, UT-Freshness, UT-InputValidator (5장) | IT-005, IT-009, IT-010, IT-011, IT-012, IT-013, IT-015 |  |
+| OEM-FR-005 | SWR-017, SWR-025 | UC-001, UC-002, UC-003, UC-004, UC-006, UC-007, UC-008, UC-009, UC-013 | COMP-Arbiter / IF-Arbiter | MOD-ArbiterRules, MOD-Arbiter, MOD-ChildLock | ArbiterRules_DecideDoor, Rule_* (arbiter_rules.c)<br>Arbiter_* (arbiter.c)<br>ChildLock_Init, ChildLock_Step (childlock.c) | UT-Arbiter, UT-ArbiterRules, UT-ChildLock (5장) | IT-009, IT-015 | 2건 (7장) |
+| OEM-FR-006 | SWR-018, SWR-025 | UC-001, UC-002, UC-003, UC-004, UC-006, UC-007, UC-008, UC-009, UC-013 | COMP-Arbiter / IF-Arbiter | MOD-ArbiterRules, MOD-Arbiter, MOD-ChildLock | ArbiterRules_DecideDoor, Rule_* (arbiter_rules.c)<br>Arbiter_* (arbiter.c)<br>ChildLock_Init, ChildLock_Step (childlock.c) | UT-Arbiter, UT-ArbiterRules, UT-ChildLock (5장) | IT-009, IT-015 | 2건 (7장) |
+| OEM-FR-007 | SWR-020, SWR-025, SWR-026, SWR-030, SWR-033 | UC-001, UC-002, UC-003, UC-004, UC-006, UC-007, UC-008, UC-009, UC-010, UC-011, UC-013 | COMP-Arbiter / IF-Arbiter<br>COMP-ChildLock / IF-ChildLock<br>COMP-InputValidator / IF-InputValidator<br>COMP-DecisionLog / IF-DecisionLog | MOD-ArbiterRules, MOD-Arbiter, MOD-ChildLock, MOD-Freshness | ArbiterRules_DecideDoor, Rule_* (arbiter_rules.c)<br>Arbiter_* (arbiter.c)<br>ChildLock_Init, ChildLock_Step (childlock.c)<br>Freshness_* (freshness.c) | UT-Arbiter, UT-ArbiterRules, UT-ChildLock, UT-Freshness, UT-InputValidator (5장) | IT-005, IT-009, IT-010, IT-011, IT-012, IT-013, IT-015 | 11건 (7장) |
 | OEM-NFR-001 | SWR-016, NFR-Q-005, NFR-C-006 | UC-012 | COMP-ChildLock / IF-ChildLock | MOD-ChildLock | ChildLock_Init, ChildLock_Step (childlock.c) | UT-ChildLock (5장) |  |  |
 | OEM-NFR-002 | SWR-010, SWR-011, SWR-012, SWR-028, NFR-Q-004, NFR-Q-007, NFR-C-003 | UC-001, UC-011, UC-013 | COMP-DecisionLog / IF-DecisionLog<br>COMP-ChildLock / IF-ChildLock |  |  |  |  |  |
-| OEM-IF-001~009 | SWR-015, SWR-022, SWR-023, SWR-029, SWR-032, SWR-034, NFR-Q-008 | UC-001, UC-002, UC-003, UC-004, UC-005, UC-006, UC-007, UC-008, UC-009, UC-010, UC-013 | COMP-ChildLock / IF-ChildLock<br>COMP-InputValidator / IF-InputValidator<br>Web 래퍼 / HTTP API<br>COMP-Arbiter / IF-Arbiter | MOD-FieldCheck, MOD-InputValidator, MOD-ArbiterRules, MOD-Arbiter, MOD-Freshness, MOD-ChildLock | FieldCheck_* (field_check.c)<br>InputValidator_*, IV_* (input_validator.c)<br>ArbiterRules_DecideDoor, Rule_* (arbiter_rules.c)<br>Arbiter_* (arbiter.c)<br>Freshness_* (freshness.c)<br>ChildLock_Init, ChildLock_Step (childlock.c) | UT-Arbiter, UT-ArbiterRules, UT-ChildLock, UT-FieldCheck, UT-Freshness, UT-InputValidator (5장) | IT-001, IT-002, IT-004, IT-007, IT-008, IT-012, IT-013 |  |
+| OEM-IF-001~009 | SWR-015, SWR-022, SWR-023, SWR-029, SWR-032, SWR-034, NFR-Q-008 | UC-001, UC-002, UC-003, UC-004, UC-005, UC-006, UC-007, UC-008, UC-009, UC-010, UC-013 | COMP-ChildLock / IF-ChildLock<br>COMP-InputValidator / IF-InputValidator<br>Web 래퍼 / HTTP API<br>COMP-Arbiter / IF-Arbiter | MOD-FieldCheck, MOD-InputValidator, MOD-ArbiterRules, MOD-Arbiter, MOD-Freshness, MOD-ChildLock | FieldCheck_* (field_check.c)<br>InputValidator_*, IV_* (input_validator.c)<br>ArbiterRules_DecideDoor, Rule_* (arbiter_rules.c)<br>Arbiter_* (arbiter.c)<br>Freshness_* (freshness.c)<br>ChildLock_Init, ChildLock_Step (childlock.c) | UT-Arbiter, UT-ArbiterRules, UT-ChildLock, UT-FieldCheck, UT-Freshness, UT-InputValidator (5장) | IT-001, IT-002, IT-004, IT-007, IT-008, IT-012, IT-013 | 26건 (7장) |
 | OEM 1~3장, 7장 (범위·경계·법규) | NFR-L-001~007, NFR-C-002, NFR-C-003 | – | (범위 경계, 할당 없음) |  |  |  |  |  |
 | 프로젝트 결정 (CLAUDE.md, DEC) | NFR-Q-003, NFR-Q-009, NFR-C-001, NFR-C-004, NFR-C-005, NFR-C-007 | – | 전 컴포넌트<br>COMP-InputValidator / IF-InputValidator<br>COMP-ChildLock / IF-ChildLock |  |  |  |  |  |
 
@@ -173,3 +173,25 @@
 | SWR-032 | IT-002 |
 | SWR-033 | IT-005, IT-011, IT-012 |
 | SWR-034 | IT-012, IT-013 |
+
+## 7. SWR·NFR → 시스템 테스트 (SPRINT-01, 범위: `docs/06_sw_verification/scope_SPRINT-01.txt`)
+
+| 요구사항 | 시스템 테스트 |
+|----------|---------------|
+| NFR-Q-002 | ST-013, ST-043 |
+| NFR-Q-006 | ST-044 |
+| SWR-001 | ST-001, ST-007 |
+| SWR-002 | ST-002, ST-008 |
+| SWR-003 | ST-009, ST-010, ST-011, ST-012 |
+| SWR-004 | ST-007, ST-008, ST-009 |
+| SWR-013 | ST-013, ST-014, ST-043, ST-044 |
+| SWR-020 | ST-007, ST-015, ST-016 |
+| SWR-022 | ST-011, ST-016, ST-017, ST-018, ST-019, ST-020, ST-021, ST-022, ST-023, ST-024, ST-026, ST-034, ST-044 |
+| SWR-023 | ST-001, ST-003, ST-004, ST-005, ST-006 |
+| SWR-024 | ST-025, ST-026 |
+| SWR-025 | ST-033, ST-034 |
+| SWR-026 | ST-035, ST-036 |
+| SWR-030 | ST-037, ST-038 |
+| SWR-032 | ST-027, ST-028, ST-029, ST-030, ST-031, ST-032, ST-044 |
+| SWR-033 | ST-015, ST-035, ST-036, ST-039, ST-040 |
+| SWR-034 | ST-041, ST-042 |
