@@ -1,0 +1,22 @@
+@startuml state
+' SWA-ECL 0.1 - SW state (SRS 3.3, SWR-033). The state is recomputed every cycle;
+' arrows show the condition that selects the target state (first match in SRS 3.3 order).
+[*] --> INIT : ChildLock_Init
+INIT --> FAULT : valid sensor_fault TRUE
+INIT --> DEGRADED : invalid field\nor 200 ms without valid snapshot
+INIT --> OFF : valid snapshot, ignition_on FALSE
+INIT --> NORMAL : valid snapshot
+NORMAL --> FAULT : valid sensor_fault TRUE
+NORMAL --> DEGRADED : stale (> 200 ms) or invalid field
+NORMAL --> OFF : ignition_on FALSE
+NORMAL --> OVERRIDE : release re-entered\nwithin 10,000 ms of first suppression
+OVERRIDE --> NORMAL : next cycle without override
+OVERRIDE --> DEGRADED : stale or invalid field
+OFF --> NORMAL : ignition_on TRUE
+OFF --> DEGRADED : stale or invalid field
+FAULT --> NORMAL : sensor_fault FALSE, valid fresh snapshot
+FAULT --> DEGRADED : sensor_fault FALSE, stale or invalid
+DEGRADED --> NORMAL : valid fresh snapshot (SWR-024)
+DEGRADED --> FAULT : valid sensor_fault TRUE
+DEGRADED --> OFF : valid fresh snapshot, ignition_on FALSE
+@enduml

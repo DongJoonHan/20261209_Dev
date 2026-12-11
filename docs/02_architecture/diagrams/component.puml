@@ -1,0 +1,33 @@
+@startuml component
+' SWA-ECL 0.1 - static structure (SWE.2)
+skinparam componentStyle rectangle
+actor "PC/SIL 하네스\n(Google Test)" as Harness
+actor "Web 래퍼\n(Python, sim/web)" as Web
+
+package "src/common (shared types)" {
+  [Std_Types.h] as Std
+  [ChildLock_Types.h] as Types
+}
+
+component "COMP-ChildLock\n<<ASIL B>>" as CL
+component "COMP-InputValidator\n<<ASIL B>>" as IV
+component "COMP-Arbiter\n<<ASIL B>>" as AR
+component "COMP-DecisionLog\n<<QM>>" as DL
+
+interface "IF-ChildLock" as IF_CL
+interface "IF-InputValidator" as IF_IV
+interface "IF-Arbiter" as IF_AR
+interface "IF-DecisionLog" as IF_DL
+
+CL -up- IF_CL
+IV - IF_IV
+AR - IF_AR
+DL - IF_DL
+
+Harness --> IF_CL
+Web --> IF_CL : ctypes
+CL --> IF_IV
+CL --> IF_AR
+CL --> IF_DL
+AR --> IF_IV : types only\n(ValidInput_t, ValidCommand_t)
+@enduml

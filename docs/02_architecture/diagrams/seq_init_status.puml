@@ -1,0 +1,27 @@
+@startuml seq_init_status
+' SWA-ECL 0.1 - start (SWR-026) and status query (UC-010)
+participant "Harness / Web" as H
+participant "COMP-ChildLock" as CL
+participant "COMP-InputValidator" as IV
+participant "COMP-Arbiter" as AR
+participant "COMP-DecisionLog" as DL
+
+== Start ==
+H -> CL : ChildLock_Init(now_ms)
+CL -> IV : InputValidator_Init(now_ms)
+CL -> AR : Arbiter_Init()
+CL -> DL : DecisionLog_Init()
+CL -> CL : last status = RELEASE/RELEASE, INIT, INIT, NONE, NONE
+CL --> H : E_OK
+
+== Status query ==
+H -> CL : ChildLock_GetStatus(&status)
+CL -> CL : ChildLock_GetPriorityReason(last.reason)
+CL --> H : E_OK, status (7 fields + priority_reason)
+
+== History query ==
+H -> CL : ChildLock_GetHistoryCount(&n)
+CL -> DL : DecisionLog_GetCount(&n)
+H -> CL : ChildLock_GetHistoryEntry(i, &entry)
+CL -> DL : DecisionLog_GetEntry(i, &entry)
+@enduml
