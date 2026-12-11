@@ -50,7 +50,9 @@ def main() -> int:
 
     # 1. Cppcheck. Inline suppressions are forbidden, so their presence is itself a failure.
     suppress = [f for f in files if re.search(r"cppcheck-suppress", Path(f).read_text(encoding="utf-8", errors="replace"))]
-    r = run(CPPCHECK + incs + [str(src)])
+    # Cppcheck only picks up .c files from a directory; with headers alone, name them explicitly.
+    targets = [str(src)] if any(f.endswith(".c") for f in files) else files
+    r = run(CPPCHECK + incs + targets)
     log = r.stdout + r.stderr
     (out / "cppcheck.txt").write_text(log, encoding="utf-8")
     findings = [ln for ln in log.splitlines() if re.search(r": (error|warning|style|performance|portability):", ln)]
