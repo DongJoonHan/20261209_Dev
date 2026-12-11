@@ -46,3 +46,15 @@
 ### 2026-12-11 · 응답 언어 지정
 - **프롬프트:** 앞으로 한국어로 나한테 얘기해
 - **답변 요약:** 작업 중 진행 안내까지 포함해 모든 응답을 한국어로 하기로 하고, 다음 세션에도 이어지도록 메모리에 저장함.
+
+### 2026-12-11 · 추가 변경 커밋과 push
+- **프롬프트:** 응, 커밋하고 push해줘
+- **답변 요약:** 리뷰어 서브에이전트와 단계 종료 게이트 변경을 커밋함(`812d914`). 첫 push가 브라우저 인증 대기에서 멈춰 있어 그 작업을 중지하고, 인증 창이 사용자 터미널에서 뜨도록 사용자가 직접 `git push`를 실행하도록 안내함. 두 커밋은 아직 로컬에만 있음.
+
+### 2026-12-11 · CLAUDE.md 개정 (개발 절차, 품질 기준, Gitflow, 개발 환경)
+- **프롬프트:** 다음 내용을 반영해서 CLUADE.md 수정해줘. (1. 개발 절차: A-SPICE 준수, Agile 스프린트(분석~단위/통합/인수 테스트), 분석·아키텍처·상세 설계 후 Reviewer 서브에이전트 리뷰와 부적합 조치, 스프린트 완료 시 사용자 확인과 Confirm.md 증빙, 메인 에이전트 개발과 단계별 스킬 사용, TDD 테스트는 단위 테스트와 분리·별도 결과·별도 커버리지, 시간복잡도 최적화 / 2. 품질 기준: 시스템 요구사항 커버리지 100%, 통합 함수 커버리지·성공률 100%, 단위 MC/DC·성공률 100%, CppCheck 기본 룰 100% 예외 없음, Lizard 함수 50라인·복잡도 10 이하와 구현 완료 Hook, Doxygen 주석 20% 이상, 함수별 AI 모델·작성일·사용자 리뷰 상태 / 3. Gitflow / 4. Clang 18+, 빌드 도구 추천, CppCheck, Google Test/Mock, LLVM MC/DC, Lizard, CLOC, CBMC+SAT, Docker 이미지 ClaudeCodeCLANG)
+- **답변 요약:** `CLAUDE.md`를 7개 장(개발 절차, 품질 기준, Gitflow, 개발 환경, ID 규칙, 폴더 구조, 작업 규칙)으로 다시 씀. 빌드 도구로 CMake + Ninja(CTest)를 추천해 반영함. Docker 이미지 이름은 소문자만 허용되어 `claudecodeclang`으로 적음. Confirm.md 증빙 형식, 함수 주석 예시(@author/@date/@par Review/@par Complexity), TDD 결과 분리 폴더(test/tdd, build/tdd)를 정의함. 기존 스킬(Unity, 주석 30%, llvm-mingw 로컬 툴체인, 구현 단계 리뷰 게이트)과 어긋나는 부분이 생겨 "이 문서가 우선"이라는 규칙을 넣고, 스킬·Hook·Dockerfile 갱신은 후속 작업으로 제안함.
+
+### 2026-12-11 · Docker 이미지, Hook, 스킬 새 기준 반영
+- **프롬프트:** 응, 모두 진행해줘
+- **답변 요약:** `docker/Dockerfile`(Ubuntu 24.04, Clang/LLVM 23.1.8, CMake 3.28.3, Ninja, Cppcheck 2.13.0, Lizard 1.26.1, CLOC 1.98, CBMC 5.95.1, GoogleTest 1.14.0)을 만들고 `claudecodeclang` 이미지를 빌드함. 커버리지 런타임 누락으로 첫 링크가 실패해 `libclang-rt-23-dev`를 추가해 다시 빌드함. 루트 `CMakeLists.txt`와 `cmake/SwTest.cmake`(`add_sw_test`, 대상 소스만 MC/DC 계측)를 만듦. 도구: `run_tests.py`(tdd/unit/integration/system별 성공률·커버리지·요구사항 커버리지 판정), `quality_gate.py`(Cppcheck·Lizard·CLOC·코딩 규칙), `quality_check.py`(CR-02~04, 함수 주석 필수 항목 DOC-01), `cbmc_mcdc.py`(MC/DC 입력 생성), Stop Hook `lizard_gate.py`(`.claude/settings.json`에 등록). 구현·단위·통합 스킬, 템플릿(Google Test/Mock), 리뷰 체크리스트, 리뷰어 서브에이전트(설계 3단계 게이트)를 새 기준으로 고치고 `Confirm.md` 양식을 만듦. 로컬 llvm-mingw·Unity와 옛 스크립트를 지움. 샘플 모듈로 전 과정을 검증함(단위 MC/DC 100%, TDD 별도 측정, 품질 게이트 위반 검출, CBMC 11/11 목표, Hook 차단, 시스템 요구사항 커버리지 미달 검출). 검증 중 찾은 `quality_check.py` 오프셋 버그와 주석 정규식 오탐을 고침. 커밋하지 않음.

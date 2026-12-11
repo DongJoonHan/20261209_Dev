@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/lizard_gate.py\"",
+            "timeout": 600,
+            "statusMessage": "Lizard 구현 완료 검사 중..."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+# test/<kind>/CMakeLists.txt  (kind = tdd | unit | integration | system)
+# Register one test executable per module (unit/tdd) or per integration stage.
+# Paths are relative to the project root. Only SOURCES are instrumented for coverage.
+
+add_sw_test(NAME SpeedLock
+            SOURCES src/arbiter/speed_lock.c
+            TESTS   test/unit/test_speed_lock.cpp)
+
+# A module whose dependency is replaced by a Google Mock fake:
+# add_sw_test(NAME ArbiterCore
+#             SOURCES src/arbiter/arbiter_core.c
+#             TESTS   test/unit/test_arbiter_core.cpp
+#             FAKES   test/fakes/fake_clock.cpp)

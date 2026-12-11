@@ -42,9 +42,9 @@ description: A-SPICE 기반 산출물 리뷰. 요구사항 명세(SWE.1), 아키
 
 1. **대상 확정**: 산출물 파일과 버전(또는 git 커밋), 적용할 체크리스트, 입력 기준(상위 산출물)을 기록한다.
 2. **도구 점검 먼저**: 체크리스트에 `도구` 항목이 있으면 명령을 실제로 실행하고 결과를 리뷰 기록에 붙인다. 예:
-   - `python .claude/skills/aspice-sw-implementation/tools/quality_check.py src`
-   - `python .claude/skills/aspice-sw-architecture/tools/check_dependencies.py src`
-   - `python .claude/skills/aspice-sw-unit-test/tools/run_coverage.py ...`
+   - `docker/run.ps1 python3 .claude/skills/aspice-sw-implementation/tools/quality_gate.py` (Cppcheck, Lizard, CLOC, 코딩 규칙)
+   - `docker/run.ps1 python3 .claude/skills/aspice-sw-architecture/tools/check_dependencies.py src`
+   - `docker/run.ps1 python3 .claude/skills/aspice-sw-unit-test/tools/run_tests.py <tdd|unit|integration|system>`
 3. **항목별 판정**: 체크리스트 항목마다 `충족` / `불충족` / `해당 없음` 중 하나로 판정하고, **판정 근거(파일:위치, 인용, 명령 결과)** 를 남긴다. 근거 없이 "충족"으로 표시하지 않는다. `해당 없음`도 이유를 쓴다.
 4. **결함 기록**: 불충족 항목마다 결함을 만든다. 체크리스트 밖에서 발견한 문제도 결함으로 기록한다(항목 ID 대신 "추가").
 5. **판정**: 아래 기준으로 리뷰 결론을 낸다.
@@ -53,7 +53,7 @@ description: A-SPICE 기반 산출물 리뷰. 요구사항 명세(SWE.1), 아키
 
 ### 독립성: 리뷰어 서브에이전트
 
-요구사항 분석, 아키텍처 설계, 상세 설계, 구현 단계의 종료 리뷰는 **`aspice-reviewer` 서브에이전트**(`.claude/agents/aspice-reviewer.md`)가 수행한다(`CLAUDE.md`의 "단계 종료 게이트"). 호출할 때 단계와 산출물 경로만 넘기고, 작성 의도나 "이미 확인했다"는 설명은 넘기지 않는다. 그 밖의 산출물도 가능하면 같은 서브에이전트로 리뷰한다. 리뷰 기록에 리뷰 방식(독립 에이전트 / 동일 세션)을 적는다.
+요구사항 분석, 아키텍처 설계, 상세 설계 단계의 종료 리뷰는 **`aspice-reviewer` 서브에이전트**(`.claude/agents/aspice-reviewer.md`)가 수행한다(`CLAUDE.md` 1.3 설계 단계 리뷰 게이트). 구현·테스트 산출물은 도구 기준(품질 게이트, 커버리지 목표, Lizard Hook)으로 종료되며, 요청이 있으면 같은 서브에이전트로 리뷰한다. 호출할 때 단계와 산출물 경로만 넘기고, 작성 의도나 "이미 확인했다"는 설명은 넘기지 않는다. 그 밖의 산출물도 가능하면 같은 서브에이전트로 리뷰한다. 리뷰 기록에 리뷰 방식(독립 에이전트 / 동일 세션)을 적는다.
 
 ## 결함 심각도와 판정
 
