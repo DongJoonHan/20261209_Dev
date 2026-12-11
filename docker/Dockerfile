@@ -25,13 +25,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 #  - cmake/ninja: build, ctest: test runner
 #  - libgtest-dev/libgmock-dev: Google Test / Google Mock
 #  - cppcheck: static analysis, cloc: comment ratio, cbmc (+ bundled MiniSat): MC/DC test generation
+#  - doxygen: API documentation from the Doxygen comments (CLAUDE.md 2.4)
 RUN apt-get update && apt-get install -y --no-install-recommends \
         clang-${LLVM_VERSION} llvm-${LLVM_VERSION} lld-${LLVM_VERSION} clang-tidy-${LLVM_VERSION} \
         libclang-rt-${LLVM_VERSION}-dev \
         g++ libstdc++-14-dev \
         cmake ninja-build \
         libgtest-dev libgmock-dev \
-        cppcheck cloc cbmc \
+        cppcheck cloc cbmc doxygen \
     && rm -rf /var/lib/apt/lists/*
 
 # Unversioned tool names (clang, llvm-cov, ...) point at the pinned LLVM
@@ -46,5 +47,5 @@ ENV CC=clang CXX=clang++
 WORKDIR /work
 
 # Print tool versions: docker run --rm claudecodeclang versions
-RUN printf '#!/bin/sh\nclang --version | head -1\nllvm-cov --version | grep -m1 -i version\ncmake --version | head -1\necho "ninja $(ninja --version)"\ncppcheck --version\necho "lizard $(lizard --version)"\necho "cloc $(cloc --version)"\necho "cbmc $(cbmc --version)"\ndpkg-query -W -f "googletest \${Version}\\n" libgtest-dev\n' \
+RUN printf '#!/bin/sh\nclang --version | head -1\nllvm-cov --version | grep -m1 -i version\ncmake --version | head -1\necho "ninja $(ninja --version)"\ncppcheck --version\necho "lizard $(lizard --version)"\necho "cloc $(cloc --version)"\necho "cbmc $(cbmc --version)"\necho "doxygen $(doxygen --version)"\ndpkg-query -W -f "googletest \${Version}\\n" libgtest-dev\n' \
         > /usr/local/bin/versions && chmod +x /usr/local/bin/versions
