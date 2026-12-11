@@ -342,7 +342,7 @@ def level_page(d: Dashboard, lv: Level) -> str:
         note = (f'<p class="card-note">요구사항 커버리지는 스프린트 범위 기준입니다(DEC-025). SRS 전체 기준은 '
                 f'{pct_text(lv.requirements_all.pct)} ({frac(lv.requirements_all)})이며 참고용입니다.</p>')
     body = (heading(lv.label, f"{e(lv.label)}의 실행 결과와 소스 파일별 커버리지입니다. "
-                    f'<a href="../../{lv.kind}/report/html/index.html">llvm-cov 상세 리포트</a>')
+                    + (f'<a href="coverage/{lv.kind}/index.html">llvm-cov 상세 리포트</a>' if lv.html_report else ""))
             + kpis + card("결과와 커버리지", chart + note)
             + card("테스트 파일별 결과", test_file_table(lv))
             + card("소스 파일별 커버리지", coverage_table(lv, targets))

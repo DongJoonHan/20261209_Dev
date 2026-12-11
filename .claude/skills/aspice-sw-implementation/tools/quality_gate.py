@@ -55,6 +55,10 @@ def main() -> int:
     r = run(CPPCHECK + incs + targets)
     log = r.stdout + r.stderr
     (out / "cppcheck.txt").write_text(log, encoding="utf-8")
+    # Same check as XML (version 2) for CI tools such as the Jenkins Warnings NG plugin
+    xml_cmd = [a for a in CPPCHECK if not a.startswith("--template")] + ["--xml", "--xml-version=2"]
+    rx = run(xml_cmd + incs + targets)
+    (out / "cppcheck.xml").write_text(rx.stderr, encoding="utf-8")
     findings = [ln for ln in log.splitlines() if re.search(r": (error|warning|style|performance|portability):", ln)]
     ok = r.returncode == 0 and not findings and not suppress
     note = f"{len(findings)} findings" + (f"; inline suppressions in {', '.join(suppress)}" if suppress else "")
@@ -98,7 +102,7 @@ def main() -> int:
 
     lines = ["# Source quality gate", "", "| check | result | detail |", "|-------|--------|--------|"]
     lines += [f"| {n} | {'PASS' if ok else 'FAIL'} | {d} |" for n, ok, d in results]
-    lines += ["", "Logs: build/quality/cppcheck.txt, lizard.txt, lizard_functions.csv, cloc.json, quality_check.txt"]
+    lines += ["", "Logs: build/quality/cppcheck.txt, cppcheck.xml, lizard.txt, lizard_functions.csv, cloc.json, quality_check.txt"]
     (out / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n" + "\n".join(lines))
     return 0 if all(ok for _, ok, _ in results) else 1

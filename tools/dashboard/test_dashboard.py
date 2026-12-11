@@ -96,6 +96,18 @@ class ParserTest(unittest.TestCase):
         self.assertEqual([25.0, 10.0], [f.ratio for f in files])
         self.assertAlmostEqual(22.0, c.overall_comment_ratio(files))
 
+    def test_rel_path_from_any_root(self) -> None:
+        for p in ("/work/src/a/b.c", "/var/jenkins_home/workspace/20261209_Dev_develop/src/a/b.c",
+                  "D:\\Childlock\\20261209_Dev\\src\\a\\b.c", "src/a/b.c"):
+            self.assertEqual("src/a/b.c", c.rel_path(p), p)
+        self.assertEqual("test/unit/t.cpp", c.rel_path("/var/jenkins_home/workspace/x/test/unit/t.cpp"))
+
+    def test_sprint_label_from_branch(self) -> None:
+        self.assertEqual("SPRINT-02", c.sprint_from_branch("feature/sprint-02-safety"))
+        self.assertEqual("develop", c.sprint_from_branch("develop"))
+        self.assertEqual("jenkins-ci", c.sprint_from_branch("feature/jenkins-ci"))
+        self.assertEqual("local", c.sprint_from_branch(""))
+
     def test_local_time_converts_utc(self) -> None:
         self.assertRegex(c.local_time("2026-12-11T06:00:00.000"), r"^2026-12-1\d \d\d:00$")
 

@@ -14,6 +14,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -83,6 +84,7 @@ class Level:
     requirements: Ratio | None = None
     requirements_all: Ratio | None = None
     run_at: str = ""
+    html_report: Path | None = None   # llvm-cov HTML report folder, copied into the dashboard
 
     @property
     def success(self) -> Ratio:
@@ -185,12 +187,10 @@ class Dashboard:
 
 
 def rel_path(path: str) -> str:
-    """Repository-relative path from a container (/work/...) or host path."""
+    """Repository-relative path from an absolute path (Docker /work, Jenkins workspace or host)."""
     p = path.replace("\\", "/")
-    for marker in ("/work/", "20261209_Dev/"):
-        if marker in p:
-            p = p.split(marker, 1)[1]
-    return p
+    m = re.search(r"(?:^|/)((?:src|test)/.+)$", p)
+    return m.group(1) if m and (p.startswith("/") or re.match(r"^[A-Za-z]:/", p)) else p
 
 
 def parse_junit(text: str) -> list[TestCase]:
@@ -255,6 +255,8 @@ def collect_level(build: Path, kind: str, label: str) -> Level:
     summary = build / kind / "report" / "summary.md"
     if kind == "system" and summary.is_file():
         lv.requirements, lv.requirements_all = parse_requirements(summary.read_text(encoding="utf-8"))
+    html = build / kind / "report" / "html"
+    lv.html_report = html if (html / "index.html").is_file() else None
     lv.available = bool(xmls)
     return lv
 
@@ -314,15 +316,18 @@ def git(root: Path, *args: str) -> str:
 
 
 def sprint_from_branch(branch: str) -> str:
-    """SPRINT-nn from feature/sprint-nn-<topic>."""
+    """SPRINT-nn from feature/sprint-nn-<topic>; otherwise the last part of the branch name."""
     m = re.search(r"sprint-(\d+)", branch)
-    return f"SPRINT-{int(m.group(1)):02d}" if m else "현재 작업"
+    if m:
+        return f"SPRINT-{int(m.group(1)):02d}"
+    return re.sub(r"[^\w.-]", "_", branch.split("/")[-1]) or "local"
 
 
 def collect(root: Path, sprint: str | None = None) -> Dashboard:
     """Collect every result under root/build."""
-    branch = git(root, "branch", "--show-current")
-    return Dashboard(sprint or sprint_from_branch(branch), branch, git(root, "rev-parse", "--short", "HEAD"),
+    branch = git(root, "branch", "--show-current") or os.environ.get("BRANCH_NAME", "")
+    commit = git(root, "rev-parse", "--short", "HEAD") or os.environ.get("GIT_COMMIT", "")[:7]
+    return Dashboard(sprint or sprint_from_branch(branch), branch, commit,
                      datetime.now().strftime("%Y-%m-%d %H:%M"),
                      [collect_level(root / "build", k, label) for k, label in LEVELS], collect_quality(root))
 
