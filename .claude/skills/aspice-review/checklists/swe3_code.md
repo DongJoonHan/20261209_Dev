@@ -12,8 +12,8 @@ docker/run.ps1 python3 .claude/skills/aspice-sw-unit-test/tools/run_tests.py tdd
 | ID | 점검 항목 | 근거 | 점검 방법 | 심각도 기본값 |
 |----|-----------|------|-----------|---------------|
 | CODE-01 | Cppcheck 기본 룰 위반이 0이고, `--suppress`·억제 파일·인라인 억제(`cppcheck-suppress`)가 없는가? | CLAUDE.md 2.2 | 도구 (`quality_gate.py` 1번) | Major |
-| CODE-02 | Lizard 기준(함수 길이 50라인 이하, 순환 복잡도 10 이하)을 모든 함수가 만족하는가? | CLAUDE.md 2.3 | 도구 (`quality_gate.py` 2번) | Major |
-| CODE-03 | 파일별 CLOC 주석률이 20% 이상인가? | CLAUDE.md 2.4 | 도구 (`quality_gate.py` 3번) | Major |
+| CODE-02 | 모든 함수가 `CLAUDE.md` 2.3의 Lizard 기준(함수 길이, 순환 복잡도)을 만족하는가? | CLAUDE.md 2.3 | 도구 (`quality_gate.py` 2번) | Major |
+| CODE-03 | 파일별 CLOC 주석률이 `CLAUDE.md` 2.4 기준 이상인가? | CLAUDE.md 2.4 | 도구 (`quality_gate.py` 3번) | Major |
 | CODE-04 | 코딩 규칙 CR-02~CR-04 위반이 0인가? (void 리턴, 단일 리턴, 중첩·매개변수, 동적 메모리·goto·재귀) | CLAUDE.md 2.5 | 도구 (`quality_gate.py` 4번) | Major |
 | CODE-05 | 모든 함수 주석에 `@par Complexity`, `@author <AI 모델>`, `@date`, `@par Review`가 있는가(DOC-01)? | CLAUDE.md 2.4 | 도구 (`quality_gate.py` 4번) | Major |
 | CODE-06 | `@par Review`가 `완료`인 함수는 `Confirm.md`에 사용자 확인 기록이 있는가? AI가 스스로 `완료`로 표시하지 않았는가? | CLAUDE.md 2.4 | 문서 | Major |

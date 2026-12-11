@@ -7,7 +7,7 @@ description: A-SPICE SWE.2 SW 아키텍처 설계. SW 요구사항 명세서(SRS
 
 SW 요구사항을 구현할 SW의 구조를 정한다. 무엇을 어떤 컴포넌트가 책임지고, 컴포넌트끼리 어떤 인터페이스로 이야기하는지가 결과물의 핵심이다.
 
-입력: `docs/01_requirements/SRS.md`(리뷰 완료 상태), `docs/traceability.md`. 공통 규칙은 프로젝트 `CLAUDE.md`를 따른다.
+입력: `docs/01_requirements/SRS.md`(리뷰 완료 상태), `docs/traceability.md`. 이 스킬은 SWE.2의 작업 방법을 정한다. 공통 규칙, 단계 종료 조건, 품질 기준은 `CLAUDE.md`를 따르고, 이 스킬과 다르면 `CLAUDE.md`가 우선한다.
 
 ## 결과물
 
@@ -113,7 +113,7 @@ python .claude/skills/aspice-sw-architecture/tools/check_dependencies.py src
 `docs/traceability.md`의 "컴포넌트 / 인터페이스" 열을 채운다. 모든 SWR/NFR이 컴포넌트에 할당되었는지(정방향), 모든 컴포넌트·인터페이스가 SWR/NFR 근거를 갖는지(역방향) 확인한다.
 
 ### 7. 리뷰 (BP5)
-`aspice-review` 스킬의 `checklists/swe2_architecture.md`로 리뷰한다. 리뷰는 **`aspice-reviewer` 서브에이전트**가 수행하고, 열린 결함(Major·Minor)을 모두 조치해 리뷰어의 재확인에서 "단계 종료 가능: 예"를 받아야 이 단계가 종료된다(`CLAUDE.md` 1.3 설계 단계 리뷰 게이트).
+`aspice-review` 스킬의 `checklists/swe2_architecture.md`로 리뷰받는다. 리뷰어 호출과 단계 종료는 `CLAUDE.md` 1.3 설계 단계 리뷰 게이트를 따른다.
 
 ## 완료 기준
 - [ ] 모든 SWR/NFR이 하나 이상의 컴포넌트에 할당되었다
@@ -121,4 +121,5 @@ python .claude/skills/aspice-sw-architecture/tools/check_dependencies.py src
 - [ ] `check_dependencies.py` 위반 0 (교차 include, 순환, 인터페이스 누락 없음)
 - [ ] 정적(컴포넌트) / 동적(시퀀스, 상태) 다이어그램이 있다
 - [ ] 설계 대안, 타이밍·자원 분석이 기록되어 있다
-- [ ] 추적성 열이 채워졌고 리뷰 기록에 미해결 결함이 없다
+- [ ] 추적성 열이 채워졌다
+- [ ] 리뷰 게이트(`CLAUDE.md` 1.3)를 통과했다

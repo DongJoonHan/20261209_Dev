@@ -17,8 +17,8 @@ docker/run.ps1 python3 .claude/skills/aspice-sw-unit-test/tools/run_tests.py uni
 | UT-06 | `@par Expected`와 실제 단언이 일치하고, 기대값이 설계에서 도출한 리터럴인가(실행 결과 복사가 아닌가)? | 테스트 정당성 | 표본 | Major |
 | UT-07 | 쓰레기 테스트가 없는가? (단언 없음, 같은 클래스 반복, 내부 구현만 확인, 커버리지용 테스트 전용 코드) | 프로젝트 규칙 | 전수 | Major |
 | UT-08 | 각 테스트에 "이 테스트가 실패하면 어떤 결함인가"를 설계 용어로 답할 수 있는가? | 테스트 정당성 | 표본 | Major |
-| UT-09 | 테스트 성공률이 100%인가? | CLAUDE.md 2.1, SWE.4 BP3 | 도구 | Major |
-| UT-10 | MC/DC 커버리지 100%를 달성했는가? | CLAUDE.md 2.1 | 도구 | Major |
+| UT-09 | 테스트 성공률이 `CLAUDE.md` 2.1 단위 목표를 만족하는가? | CLAUDE.md 2.1, SWE.4 BP3 | 도구 | Major |
+| UT-10 | MC/DC 커버리지가 `CLAUDE.md` 2.1 단위 목표를 만족하는가? | CLAUDE.md 2.1 | 도구 | Major |
 | UT-11 | 미달 항목이 있다면 근거(dead code 수정, 설계 변경, 승인된 예외)가 UTR에 있는가? | SWE.4 BP5 | 문서 | Major |
 | UT-12 | MC/DC 독립 쌍으로 추가한 케이스의 `@par Technique`에 조건과 짝 케이스가 적혀 있는가? CBMC 생성 입력을 쓴 경우 기대값이 실행 결과가 아니라 설계에서 도출되었는가? | 추적 가능성, 테스트 정당성 | 표본 | Major |
 | UT-13 | Fake/Mock이 테스트 대상 밖의 제어 어려운 의존에만 쓰이고, 실제 로직을 재구현하지 않으며, 명세 범위 안의 값만 돌려주는가? | 프로젝트 규칙 (Stub 최소화) | 문서 | Major |

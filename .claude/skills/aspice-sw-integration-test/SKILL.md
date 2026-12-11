@@ -5,7 +5,7 @@ description: A-SPICE SWE.5 SW 통합 및 통합 검증. SW 아키텍처 설계�
 
 # SW 통합 테스트 (A-SPICE SWE.5)
 
-단위 검증을 마친 모듈과 컴포넌트를 아키텍처대로 통합하고, **컴포넌트 사이 인터페이스가 명세대로 연동되는지** 검증한다. 목표는 `CLAUDE.md` 2.1의 **함수 커버리지 100%, 테스트 성공률 100%** 이다.
+단위 검증을 마친 모듈과 컴포넌트를 아키텍처대로 통합하고, **컴포넌트 사이 인터페이스가 명세대로 연동되는지** 검증한다. 목표 수치는 `CLAUDE.md` 2.1의 통합 테스트 목표이고, 이 스킬은 그 목표에 닿는 방법을 정한다(다르면 `CLAUDE.md`가 우선).
 
 입력: `docs/02_architecture/SWA.md`(인터페이스 명세, 시퀀스, 상태), 각 `_if.h`, 단위 검증을 마친 `src/`.
 
@@ -39,7 +39,7 @@ description: A-SPICE SWE.5 SW 통합 및 통합 검증. SW 아키텍처 설계�
 - 단계마다 통합되는 컴포넌트, 새로 검증되는 인터페이스, 남은 Fake를 `ITS.md`에 표로 쓴다. 마지막 단계에는 시스템 경계 Fake만 남아야 한다.
 
 ### 2. 인터페이스 매트릭스
-모든 인터페이스 오퍼레이션에 대해 `ITS.md`에 매트릭스를 만든다. 함수 커버리지 100%를 채우는 기준이자, 리턴값·오류 경로 누락을 막는 점검표다.
+모든 인터페이스 오퍼레이션에 대해 `ITS.md`에 매트릭스를 만든다. 함수 커버리지 목표(`CLAUDE.md` 2.1)를 채우는 기준이자, 리턴값·오류 경로 누락을 막는 점검표다.
 
 | IF | 오퍼레이션 | 리턴값 / 오류 경로 | 입력 동치 클래스 / 경계 | 테스트 케이스 |
 |----|------------|--------------------|-------------------------|---------------|
@@ -82,7 +82,7 @@ add_sw_test(NAME Stage2
 ```
 docker/run.ps1 python3 .claude/skills/aspice-sw-unit-test/tools/run_tests.py integration
 ```
-- 기본 목표: `functions` 100%, `success` 100%. Line/Branch/MC/DC는 참고로 보고된다.
+- 판정 목표는 `CLAUDE.md` 2.1 통합 목표(도구 기본값에 반영됨). Line/Branch/MC/DC는 참고로 보고된다.
 - 결과: `build/integration/report/summary.md`, `coverage_gaps.txt`.
 
 ### 5. 목표 달성까지 테스트 추가 (반복)
@@ -99,12 +99,12 @@ docker/run.ps1 python3 .claude/skills/aspice-sw-unit-test/tools/run_tests.py int
 ### 7. 결과 정리와 추적성
 - `ITR.md`: 단계별 결과(성공률, 함수 커버리지), 매트릭스 최종본, 미달 처리 근거, 발견 결함.
 - `docs/traceability.md`의 "통합 테스트" 열: 인터페이스·SWR ↔ IT ID 양방향.
-- 필요하면 `aspice-review` 스킬의 `checklists/swe5_integration_test.md`로 자체 점검한다.
+- 필요하면 `aspice-review` 스킬의 `checklists/swe5_integration_test.md`로 점검한다(리뷰 여부와 효력: `CLAUDE.md` 1.2).
 
 ## 완료 기준
 - [ ] 통합 순서와 단계별 Fake 계획이 문서화되었다
 - [ ] 인터페이스 매트릭스의 모든 리턴값·오류 경로가 통과한 케이스로 채워졌다
-- [ ] 함수 커버리지 100%, 테스트 성공률 100% (`build/integration/report/summary.md`)
+- [ ] `run_tests.py integration` 종료 코드 0 (`CLAUDE.md` 2.1 통합 목표 달성, `build/integration/report/summary.md`)
 - [ ] 모든 테스트에 목적·인터페이스·입력·절차·예상·기법 Doxygen 주석이 있다
 - [ ] 경계값·동치 분할이 인터페이스 매개변수에 적용되었다
 - [ ] 쓰레기 테스트 없음, Fake는 경계에만

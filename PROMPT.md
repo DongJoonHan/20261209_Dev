@@ -58,3 +58,23 @@
 ### 2026-12-11 · Docker 이미지, Hook, 스킬 새 기준 반영
 - **프롬프트:** 응, 모두 진행해줘
 - **답변 요약:** `docker/Dockerfile`(Ubuntu 24.04, Clang/LLVM 23.1.8, CMake 3.28.3, Ninja, Cppcheck 2.13.0, Lizard 1.26.1, CLOC 1.98, CBMC 5.95.1, GoogleTest 1.14.0)을 만들고 `claudecodeclang` 이미지를 빌드함. 커버리지 런타임 누락으로 첫 링크가 실패해 `libclang-rt-23-dev`를 추가해 다시 빌드함. 루트 `CMakeLists.txt`와 `cmake/SwTest.cmake`(`add_sw_test`, 대상 소스만 MC/DC 계측)를 만듦. 도구: `run_tests.py`(tdd/unit/integration/system별 성공률·커버리지·요구사항 커버리지 판정), `quality_gate.py`(Cppcheck·Lizard·CLOC·코딩 규칙), `quality_check.py`(CR-02~04, 함수 주석 필수 항목 DOC-01), `cbmc_mcdc.py`(MC/DC 입력 생성), Stop Hook `lizard_gate.py`(`.claude/settings.json`에 등록). 구현·단위·통합 스킬, 템플릿(Google Test/Mock), 리뷰 체크리스트, 리뷰어 서브에이전트(설계 3단계 게이트)를 새 기준으로 고치고 `Confirm.md` 양식을 만듦. 로컬 llvm-mingw·Unity와 옛 스크립트를 지움. 샘플 모듈로 전 과정을 검증함(단위 MC/DC 100%, TDD 별도 측정, 품질 게이트 위반 검출, CBMC 11/11 목표, Hook 차단, 시스템 요구사항 커버리지 미달 검출). 검증 중 찾은 `quality_check.py` 오프셋 버그와 주석 정규식 오탐을 고침. 커밋하지 않음.
+
+### 2026-12-11 · 커밋과 push
+- **프롬프트:** git 커밋 푸시해
+- **답변 요약:** 변경 사항을 `e2300cb`로 커밋함. Docker(Linux)에서 쓰는 파일이 Windows 클론 시 CRLF로 바뀌지 않도록 `.gitattributes`(LF 고정)를 추가해 `34de298`로 커밋함. 브라우저 인증 후 main에 push 성공(커밋 4개: 8790da8, 812d914, e2300cb, 34de298). 이 PROMPT.md 기록은 push 뒤에 추가되어 아직 커밋되지 않음.
+
+### 2026-12-11 · GitHub 디바이스 로그인 설정
+- **프롬프트:** device 로그인  방식으로 하도록 해줘
+- **답변 요약:** Git Credential Manager(3.1.0) 전역 설정에 `credential.gitHubAuthModes=device`, `credential.guiPrompt=false`를 넣어 GitHub 인증을 디바이스 코드 방식으로 바꾸고 코드가 터미널에 출력되게 함. 이미 저장된 인증 정보가 있어 만료·삭제 전까지는 코드 입력 없이 push된다고 안내함.
+
+### 2026-12-11 · 디바이스 코드 발급
+- **프롬프트:** device 값 알려줘
+- **답변 요약:** `git credential-manager github login --device --no-ui --force`로 GitHub 디바이스 로그인을 시작하고, 발급된 코드와 입력 주소(https://github.com/login/device)를 안내함. 코드 입력이 끝나면 인증 정보가 갱신됨.
+
+### 2026-12-11 · 디바이스 로그인 완료 확인
+- **프롬프트:** 입력했어
+- **답변 요약:** 로그인 명령이 정상 종료되었고 GCM에 `DongJoonHan` 계정이 저장된 것을 확인함. `git push --dry-run`으로 인증 없이 원격에 접근되는 것을 확인함(변경 없음).
+
+### 2026-12-11 · CLAUDE.md·스킬·서브에이전트 경계 정리
+- **프롬프트:** 지금 CLAUDE.md, 스킬, 서브에이전트의 경계가 명확하지 않아. 경계를 명확하게 정리해주고, 내용이 서로 상반되는 경우는 CLAUDE.md, 스킬, 서브에이전트 우선순위로 작업해
+- **답변 요약:** CLAUDE.md에 "0. 문서 체계와 우선순위"를 추가함: CLAUDE.md는 무엇을·어떤 기준으로(절차, 종료 조건, 게이트, 수치, 환경), 스킬은 어떻게(작업 방법, 템플릿, 도구, 체크리스트, 심각도), 서브에이전트는 누가·어디까지(역할, 입력, 권한, 답변 형식). 우선순위는 CLAUDE.md > 스킬 > 서브에이전트이며, 하위 문서는 상위 내용을 다시 쓰지 않고 절 번호로 참조함. 상반 사항을 CLAUDE.md 기준으로 정리함: 리뷰 스킬의 "조건부 승인은 작성자 확인으로 종료"를 리뷰어 재확인 필요로 바꾸고 리뷰 결론과 단계 종료를 분리함, 4~7단계 리뷰를 종료를 막지 않는 참고 리뷰로 명시, CR-02~04를 "보조 검사"에서 품질 게이트 필수 검사로 정정, 7단계 swe6 스킬(Excel 설계)과 test/system gtest 구현의 관계를 명시. 서브에이전트에서 체크리스트 표와 게이트 규칙을 빼 리뷰 스킬로 옮기고 권한(리뷰 기록만 작성, git 조작 금지)을 명시함. 스킬과 체크리스트에 반복된 수치(50라인, 복잡도 10, 20%, 100%)와 게이트 문구를 CLAUDE.md 절 참조로 바꿈. 외부 스킬(TDD, swe6)은 고치지 않음. 커밋하지 않음.

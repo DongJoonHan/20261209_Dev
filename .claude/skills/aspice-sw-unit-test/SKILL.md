@@ -5,13 +5,13 @@ description: A-SPICE SWE.4 SW 단위 검증. C 모듈에 대해 상세 설계를
 
 # SW 단위 테스트 (A-SPICE SWE.4)
 
-모듈(유닛)이 상세 설계대로 동작하는지 검증한다. 목표는 `CLAUDE.md` 2.1의 **MC/DC 커버리지 100%, 테스트 성공률 100%** 이다. 목표에 닿을 때까지 테스트를 추가하되, 추가하는 모든 테스트는 **설계상 의미 있는 동작**을 검증해야 한다.
+모듈(유닛)이 상세 설계대로 동작하는지 검증한다. 목표 수치는 `CLAUDE.md` 2.1의 단위 테스트 목표이고, 이 스킬은 그 목표에 닿는 방법을 정한다(다르면 `CLAUDE.md`가 우선). 목표에 닿을 때까지 테스트를 추가하되, 추가하는 모든 테스트는 **설계상 의미 있는 동작**을 검증해야 한다.
 
 입력: `docs/03_detailed_design/SWD-<component>.md`(테스트 베이시스), `src/`. TDD 테스트(`test/tdd/`)는 참고만 하고, 단위 테스트는 따로 설계한다.
 
 ## 도구
 
-모두 Docker 이미지 `claudecodeclang` 안에서 실행한다(`docker/run.ps1 <명령>`, 이미지 빌드: `docker build -t claudecodeclang docker/`).
+모두 Docker 이미지 안에서 실행한다(실행 환경과 명령: `CLAUDE.md` 4장).
 
 | 도구 | 용도 |
 |------|------|
@@ -74,12 +74,12 @@ TEST(<Module>, Ut<nnn>_<WhatItChecks>)
 ```
 docker/run.ps1 python3 .claude/skills/aspice-sw-unit-test/tools/run_tests.py unit
 ```
-- 기본 목표: `mcdc` 100%, `success` 100%. Line/Branch/Function은 참고로 함께 보고된다.
+- 판정 목표는 `CLAUDE.md` 2.1 단위 목표(도구 기본값에 반영됨). Line/Branch/Function은 참고로 함께 보고된다.
 - 종료 코드: 0 목표 달성 / 1 테스트 실패 / 2 목표 미달 / 3 빌드 오류.
 - 결과: `build/unit/report/summary.md`, `coverage_gaps.txt`(미달 지점), `coverage_annotated.txt`, `html/index.html`.
 - 특정 모듈만: `run_tests.py unit -R SpeedLock`.
 
-### 4. MC/DC 100%까지 테스트 추가 (반복)
+### 4. MC/DC 목표(`CLAUDE.md` 2.1)까지 테스트 추가 (반복)
 `coverage_gaps.txt`의 `MCDC` 항목마다:
 
 1. **설계상 어떤 결정인가?** 설계서에서 그 조건식이 실현하는 동작을 찾는다.
@@ -114,12 +114,11 @@ docker/run.ps1 python3 .claude/skills/aspice-sw-unit-test/tools/run_tests.py uni
 ### 7. 결과 정리와 추적성
 - `UTR-<module>.md`: `build/unit/report/summary.md` 요약(테스트 수, 성공률, MC/DC), 4절 미달 처리 근거, 도구 버전(`docker/run.ps1 versions` 출력).
 - `docs/traceability.md`의 "단위 테스트" 열: 모듈·함수 ↔ UT ID 양방향. 설계의 모든 함수가 최소 하나의 테스트를 가진다.
-- 필요하면 `aspice-review` 스킬의 `checklists/swe4_unit_test.md`로 자체 점검한다.
+- 필요하면 `aspice-review` 스킬의 `checklists/swe4_unit_test.md`로 점검한다(리뷰 여부와 효력: `CLAUDE.md` 1.2).
 
 ## 완료 기준
 - [ ] 모든 함수에 동치 클래스·경계값 도출표가 있고 모두 케이스로 옮겨졌다
 - [ ] 모든 테스트에 목적·입력·절차·예상·기법 Doxygen 주석이 있다
-- [ ] 테스트 성공률 100%
-- [ ] MC/DC 커버리지 100% (`build/unit/report/summary.md`)
+- [ ] `run_tests.py unit` 종료 코드 0 (`CLAUDE.md` 2.1 단위 목표 달성, `build/unit/report/summary.md`)
 - [ ] 쓰레기 테스트 없음, Fake는 최소한
 - [ ] UTS/UTR, 추적성 열 완료

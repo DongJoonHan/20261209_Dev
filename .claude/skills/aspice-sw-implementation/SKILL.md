@@ -5,7 +5,7 @@ description: A-SPICE SWE.3 SW 구현(유닛 구현). 상세 설계서(SWD)를 �
 
 # SW 구현 (A-SPICE SWE.3 – 유닛 구현)
 
-상세 설계서대로 모듈을 C 코드로 구현한다. 구현 방법은 **TDD**이고, 결과 코드는 프로젝트 `CLAUDE.md` 2장(소스코드 품질 기준)을 **예외 없이** 만족해야 한다. 모든 빌드·테스트·분석은 Docker 이미지 `claudecodeclang` 안에서 실행한다(`docker/run.ps1 <명령>`).
+상세 설계서대로 모듈을 C 코드로 구현한다. 구현 방법은 **TDD**이고, 이 스킬은 구현의 작업 방법을 정한다. 품질 기준 수치는 `CLAUDE.md` 2장, 단계 종료 조건은 1.2, 실행 환경은 4장이 정하며, 이 스킬과 다르면 `CLAUDE.md`가 우선한다.
 
 입력: `docs/03_detailed_design/SWD-<component>.md`(Reviewer 승인 완료), 모듈 헤더, `_if.h`.
 
@@ -40,7 +40,7 @@ docker/run.ps1 python3 .claude/skills/aspice-sw-unit-test/tools/run_tests.py tdd
 - `void` 리턴 금지. 계산 결과가 자연스러우면 그것을, 아니면 정상 실행 여부를 `Std_ReturnType`(`E_OK`/`E_NOT_OK`)으로 리턴한다.
 - `return`은 함수 마지막 한 번. 결과 변수를 비관적 기본값으로 초기화하고 조건에 따라 바꾼 뒤 끝에서 리턴한다.
 - 호출한 함수의 리턴값은 반드시 확인한다. 의도적으로 무시하면 `(void)` 캐스트와 이유 주석을 단다.
-- 중첩 4 이하, 매개변수 5개 이하, 동적 메모리·`goto`·재귀 금지, 고정 폭 정수형, 매직 넘버 금지.
+- 그 밖의 코딩 규칙은 `CLAUDE.md` 2.5(CR-01~CR-06)를 따른다.
 
 ```c
 Std_ReturnType Module_Do(const Input_t *in, Output_t *out)
@@ -69,13 +69,15 @@ docker/run.ps1 python3 .claude/skills/aspice-sw-implementation/tools/quality_gat
 
 | 검사 | 기준 | 도구 |
 |------|------|------|
-| 정적분석 | Cppcheck 기본 룰(warning, style, performance, portability) 위반 0. `--suppress`·인라인 억제 금지 | `cppcheck` |
-| 메트릭 | 함수 길이 50라인 이하, 순환 복잡도 10 이하 | `lizard -l c -L 50 -C 10 -w src` |
-| 주석률 | 파일별 주석 ÷ (코드 + 주석) ≥ 20% | `cloc --by-file` |
-| 코딩 규칙 | CR-02~CR-04, DOC-01(함수 주석 필수 항목) | `tools/quality_check.py` |
-| 경고 | `-Wall -Wextra -Wpedantic -Werror` 경고 0 | 테스트 빌드 시 자동 |
+| 정적분석 | `CLAUDE.md` 2.2 | `cppcheck` |
+| 메트릭 | `CLAUDE.md` 2.3 | `lizard` |
+| 주석률 | `CLAUDE.md` 2.4 | `cloc --by-file` |
+| 코딩 규칙, 함수 주석 항목 | `CLAUDE.md` 2.5 CR-02~CR-04, 2.4 (DOC-01) | `tools/quality_check.py` |
+| 경고 | `CLAUDE.md` 2.5 CR-01 | 테스트 빌드 시 자동 |
 
-- **구현 완료 Hook**: Claude가 응답을 마칠 때 `src/`가 바뀌었으면 Stop Hook(`.claude/hooks/lizard_gate.py`)이 Lizard 검사를 자동으로 실행한다. 위반이 있으면 종료가 막히고 위반 목록이 돌아온다. 고친 뒤에 다시 마친다.
+결과는 `build/quality/summary.md`에 검사별 PASS/FAIL로 나온다.
+
+- **구현 완료 Hook**(`CLAUDE.md` 2.3): Claude가 응답을 마칠 때 `src/`가 바뀌었으면 Stop Hook(`.claude/hooks/lizard_gate.py`)이 Lizard 검사를 실행한다. 위반이 있으면 종료가 막히고 위반 목록이 돌아온다. 고친 뒤에 다시 마친다.
 - Cppcheck 경고는 억제하지 말고 코드를 고친다. 도구 오탐으로 보이면 같은 동작을 다른 코드로 표현해 경고를 없앤다.
 
 ### 5. Doxygen 주석 (CLAUDE.md 2.4)
@@ -99,7 +101,7 @@ docker/run.ps1 python3 .claude/skills/aspice-sw-implementation/tools/quality_gat
 ```
 
 - `@author`에는 실제로 코드를 쓴 모델을 쓴다. 함수를 크게 고치면 `@author`와 `@date`를 갱신하고 `@par Review`를 `미완료`로 되돌린다.
-- `@par Review`는 **사용자가 리뷰 완료를 명시했을 때만** `완료 — <검토자>, <날짜>`로 바꾸고, 같은 내용을 `Confirm.md`에 기록한다. 스스로 `완료`로 바꾸지 않는다.
+- `@par Review`를 `완료`로 바꾸는 조건은 `CLAUDE.md` 2.4를 따른다(사용자의 명시적 리뷰 완료 + `Confirm.md` 기록).
 - 주석은 *왜*(요구사항 근거, 경계 출처, 안전 이유)를 쓴다. 주석률을 채우려는 무의미한 주석은 쓰지 않는다.
 
 ### 6. 설계와의 일치와 추적성
@@ -108,7 +110,7 @@ docker/run.ps1 python3 .claude/skills/aspice-sw-implementation/tools/quality_gat
 
 ## 완료 기준
 - [ ] 상세 설계의 모든 함수가 TDD로 구현되었고, TDD 테스트가 모두 통과한다 (`build/tdd/report/summary.md`)
-- [ ] `quality_gate.py` 4개 검사가 모두 PASS (Cppcheck, Lizard, CLOC 20%, 코딩 규칙·주석 항목)
+- [ ] `quality_gate.py` 4개 검사가 모두 PASS
 - [ ] 구현 완료 Hook(Lizard)이 통과한다
 - [ ] 모든 함수에 시간·공간 복잡도가 적혀 있고 최적이거나 근거가 있다
 - [ ] 함수 → SWR/MOD 추적(`@trace`, 추적성 매트릭스)이 있다
