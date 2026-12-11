@@ -85,7 +85,7 @@ python .claude/skills/aspice-sw-implementation/tools/quality_check.py src
 - 함수마다 `@trace`로 SWR과 MOD ID를 단다. `docs/traceability.md`의 "함수 (파일)" 열을 채운다.
 
 ### 6. 리뷰
-모듈 구현이 끝나면 `aspice-review` 스킬로 `checklists/swe3_code.md`를 적용한다. 품질 검사 결과(`quality_check.py --json`)를 리뷰 기록에 첨부한다.
+모듈 구현이 끝나면 `aspice-review` 스킬의 `checklists/swe3_code.md`로 리뷰한다. 리뷰어가 품질 검사(`quality_check.py --json`)를 직접 실행해 결과를 리뷰 기록에 첨부한다. 리뷰는 **`aspice-reviewer` 서브에이전트**가 수행하고, 열린 결함(Major·Minor)을 모두 조치해 리뷰어의 재확인에서 "단계 종료 가능: 예"를 받아야 이 단계가 종료된다(`CLAUDE.md` 단계 종료 게이트).
 
 ## 완료 기준
 - [ ] 상세 설계의 모든 함수가 TDD로 구현되었고 단위 테스트가 모두 통과한다

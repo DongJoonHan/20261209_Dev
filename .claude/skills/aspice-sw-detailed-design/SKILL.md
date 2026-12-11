@@ -65,7 +65,7 @@ description: A-SPICE SWE.3 SW 상세 설계. SW 아키텍처 설계서(SWA)의 �
 3. **동적 설계 (BP2)**: 함수별 알고리즘(흐름도/결정 테이블), 상태 기계, 모듈 간 호출 순서를 설계한다.
 4. **설계 점검**: 각 함수의 예상 복잡도·길이가 품질 기준 안인지, SRP를 지키는지 확인한다.
 5. **추적성 (BP4)**: 아키텍처 인터페이스 오퍼레이션 → 모듈 → 함수, SWR → 모듈을 `docs/traceability.md`에 기록한다. 모든 `_if.h` 오퍼레이션이 어떤 모듈의 함수로 실현되는지, 모든 모듈이 SWR 근거를 갖는지 양방향으로 확인한다.
-6. **리뷰 (BP5)**: `aspice-review` 스킬로 `checklists/swe3_detailed_design.md`를 적용한다.
+6. **리뷰 (BP5)**: `aspice-review` 스킬의 `checklists/swe3_detailed_design.md`로 리뷰한다. 리뷰는 **`aspice-reviewer` 서브에이전트**가 수행하고, 열린 결함(Major·Minor)을 모두 조치해 리뷰어의 재확인에서 "단계 종료 가능: 예"를 받아야 이 단계가 종료된다(`CLAUDE.md` 단계 종료 게이트).
 
 ## 완료 기준
 - [ ] 모든 컴포넌트가 모듈로 분해되었고 모듈마다 책임이 한 문장이다

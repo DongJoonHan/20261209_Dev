@@ -124,7 +124,7 @@ SRS의 "요구사항 분석" 절에 다음을 기록한다.
 
 ### 7. 리뷰
 
-완성 후 `aspice-review` 스킬로 `checklists/swe1_requirements.md` 체크리스트를 적용해 리뷰한다. 리뷰 결함을 고친 뒤 SRS 상태를 "검토 완료"로 바꾼다.
+완성 후 `aspice-review` 스킬의 `checklists/swe1_requirements.md` 체크리스트로 리뷰한다. 리뷰는 **`aspice-reviewer` 서브에이전트**가 수행하고, 열린 결함(Major·Minor)을 모두 조치해 리뷰어의 재확인에서 "단계 종료 가능: 예"를 받아야 이 단계가 종료된다(`CLAUDE.md` 단계 종료 게이트). 종료되면 SRS 상태를 "검토 완료"로 바꾼다.
 
 ## 완료 기준
 

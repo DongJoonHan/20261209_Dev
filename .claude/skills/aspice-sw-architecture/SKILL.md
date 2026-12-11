@@ -113,7 +113,7 @@ python .claude/skills/aspice-sw-architecture/tools/check_dependencies.py src
 `docs/traceability.md`의 "컴포넌트 / 인터페이스" 열을 채운다. 모든 SWR/NFR이 컴포넌트에 할당되었는지(정방향), 모든 컴포넌트·인터페이스가 SWR/NFR 근거를 갖는지(역방향) 확인한다.
 
 ### 7. 리뷰 (BP5)
-`aspice-review` 스킬로 `checklists/swe2_architecture.md`를 적용한다.
+`aspice-review` 스킬의 `checklists/swe2_architecture.md`로 리뷰한다. 리뷰는 **`aspice-reviewer` 서브에이전트**가 수행하고, 열린 결함(Major·Minor)을 모두 조치해 리뷰어의 재확인에서 "단계 종료 가능: 예"를 받아야 이 단계가 종료된다(`CLAUDE.md` 단계 종료 게이트).
 
 ## 완료 기준
 - [ ] 모든 SWR/NFR이 하나 이상의 컴포넌트에 할당되었다
