@@ -122,3 +122,7 @@
 ### 2026-12-11 · 스프린트 1 승인
 - **프롬프트:** 스프린트 1 승인해. 결정 사항도 모두 승인
 - **답변 요약:** `Confirm.md`에 SPRINT-01 확인(승인, 대상 커밋 3e8fb39, 답변 원문, 결과 요약)을 기록함. 결정 기록에서 DEC-020~023, DEC-025를 승인으로, OEM 질의가 걸린 DEC-015~019를 잠정(사용자 승인, OEM 답변에 따라 변경 가능)으로 바꾸고, SRS OI-15를 닫고, SWD-Arbiter의 D-ARB-01에 승인을 적음. 함수 단위 코드 리뷰 완료 표시는 요청에 없어 `@par Review`는 미완료로 둠. 확인 기록 Hook으로 SPRINT-01 최종 대시보드를 엶. README 진행 상황을 갱신하고 스프린트 1 브랜치에 커밋함. push와 develop 병합 PR은 사용자에게 확인을 요청함.
+
+### 2026-12-11 · 스프린트 브랜치 push와 develop 병합
+- **프롬프트:** 3번까지 진행해.
+- **답변 요약:** 확인 기록 커밋(9848737)을 push함. PR 생성에 필요한 GitHub CLI 설치가 자동 승인 정책에 막혀 사용자가 직접 `winget install GitHub.cli`와 `gh auth login --web`을 실행함. 이어서 PR #1(feature/sprint-00-setup → develop)을 만들어 병합(826bc76)하고, PR #2(feature/sprint-01-basic-control → develop)를 만들어 병합(b1abbca)함. 병합 방식은 merge commit, 원격 브랜치는 지우지 않음. 이 기록은 병합 뒤에 추가되어 아직 커밋되지 않음.
