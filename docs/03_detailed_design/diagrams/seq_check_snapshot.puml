@@ -1,0 +1,20 @@
+@startuml seq_check_snapshot
+participant "MOD-InputValidator" as IV
+participant "MOD-FieldCheck" as FC
+participant "MOD-Freshness" as FR
+[-> IV : InputValidator_CheckSnapshot(now_ms, raw, out)
+alt raw != NULL
+  IV -> FC : FieldCheck_Speed / Code / Bool (per field)
+  IV -> FC : FieldCheck_Time
+  IV -> FR : Freshness_IsTimeAcceptable(ts, now)
+  alt every field and time valid
+    IV -> IV : s_last = candidate
+    IV -> FR : Freshness_Accept(ts)
+  else
+    IV -> IV : snapshot_invalid = true
+  end
+end
+IV -> FR : Freshness_Classify(now, snapshot_invalid)
+FR --> IV : validity, init_window
+IV -> IV : out = s_last + validity + safety fields (DEC-019)
+@enduml

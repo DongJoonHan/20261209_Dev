@@ -50,7 +50,9 @@ def main() -> int:
 
     # 1. Cppcheck. Inline suppressions are forbidden, so their presence is itself a failure.
     suppress = [f for f in files if re.search(r"cppcheck-suppress", Path(f).read_text(encoding="utf-8", errors="replace"))]
-    r = run(CPPCHECK + incs + [str(src)])
+    # Cppcheck only picks up .c files from a directory; with headers alone, name them explicitly.
+    targets = [str(src)] if any(f.endswith(".c") for f in files) else files
+    r = run(CPPCHECK + incs + targets)
     log = r.stdout + r.stderr
     (out / "cppcheck.txt").write_text(log, encoding="utf-8")
     findings = [ln for ln in log.splitlines() if re.search(r": (error|warning|style|performance|portability):", ln)]
@@ -63,6 +65,9 @@ def main() -> int:
     log = r.stdout + r.stderr
     (out / "lizard.txt").write_text(log, encoding="utf-8")
     warns = [ln for ln in log.splitlines() if "warning:" in ln]
+    # Every function (NLOC, CCN, token, PARAM, length, location, file, function, ...) for the dashboard
+    r_all = run(["lizard", "-l", "c", "--csv", str(src)])
+    (out / "lizard_functions.csv").write_text(r_all.stdout, encoding="utf-8")
     results.append(("Lizard length<=50, CCN<=10", r.returncode == 0 and not warns, f"{len(warns)} warnings"))
 
     # 3. CLOC comment ratio per file
@@ -93,7 +98,7 @@ def main() -> int:
 
     lines = ["# Source quality gate", "", "| check | result | detail |", "|-------|--------|--------|"]
     lines += [f"| {n} | {'PASS' if ok else 'FAIL'} | {d} |" for n, ok, d in results]
-    lines += ["", "Logs: build/quality/cppcheck.txt, lizard.txt, cloc.json, quality_check.txt"]
+    lines += ["", "Logs: build/quality/cppcheck.txt, lizard.txt, lizard_functions.csv, cloc.json, quality_check.txt"]
     (out / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n" + "\n".join(lines))
     return 0 if all(ok for _, ok, _ in results) else 1

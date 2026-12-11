@@ -11,6 +11,19 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/sprint_dashboard.py\"",
+            "timeout": 120,
+            "statusMessage": "스프린트 확인 대시보드 확인 중..."
+          }
+        ]
+      }
     ]
   }
 }

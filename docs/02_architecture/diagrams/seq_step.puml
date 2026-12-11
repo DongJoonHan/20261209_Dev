@@ -1,0 +1,26 @@
+@startuml seq_step
+' SWA-ECL 0.1 - one evaluation cycle (UC-013, includes UC-005, UC-011)
+participant "Harness / Web" as H
+participant "COMP-ChildLock" as CL
+participant "COMP-InputValidator" as IV
+participant "COMP-Arbiter" as AR
+participant "COMP-DecisionLog" as DL
+
+H -> CL : ChildLock_Step(now_ms, snapshot | NULL, command | NULL, &decision)
+CL -> IV : InputValidator_CheckSnapshot(now_ms, snapshot, &input)
+IV --> CL : E_OK (validity, crash, sensor_fault, fields)
+CL -> IV : InputValidator_CheckCommand(command, &cmd)
+IV --> CL : E_OK (present, valid, doors, action)
+CL -> AR : Arbiter_Evaluate(&input, &cmd, &decision)
+note right of AR
+  priority 1..12 per door (SRS 4.1)
+  state by SRS 3.3, cmd_result by 3.5
+  keeps previous outputs, crash latch,
+  override windows
+end note
+AR --> CL : E_OK (lock[2], state, reason, validity, cmd_result)
+CL -> CL : decision.eval_time_ms = now_ms\nstore as last status
+CL -> DL : DecisionLog_Append(&decision)
+DL --> CL : E_OK
+CL --> H : E_OK, decision
+@enduml

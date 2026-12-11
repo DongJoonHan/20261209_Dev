@@ -42,6 +42,8 @@
 - **종료 조건은 위 표의 마지막 열이 정합니다.** 스킬의 "완료 기준"은 산출물 내용에 대한 점검 목록이며, 종료 조건에 더해 만족해야 합니다.
 - 1~3단계는 리뷰 게이트(1.3)로, 4~7단계는 도구 판정(품질 게이트, `run_tests.py` 종료 코드 0, 구현 완료 Hook)으로 종료됩니다. 4~7단계 산출물은 사용자가 요청하거나 메인 에이전트가 필요하다고 판단하면 `aspice-reviewer`로 리뷰하며, 이때 리뷰는 종료를 막지 않는 참고 리뷰입니다. 단, 열린 Major는 1.4 확인 요청 때 남은 이슈로 보고합니다.
 - 7단계 비고: `swe6-test-case-generator`는 테스트 케이스 설계(Excel, `docs/06_sw_verification/`)에 씁니다. 설계한 케이스는 `test/system/`에 Google Test로 구현하고, 테스트마다 `@test ST-nnn`과 `@trace <요구사항 ID>`를 달아 `run_tests.py system`으로 요구사항 커버리지를 측정합니다.
+- 스프린트별 범위와 OEM 게이트 대응은 `docs/00_project/SDP.md`, OEM 입력에 대한 프로젝트 결정과 질의는 `docs/00_project/decisions.md`(`DEC-nnn`), `oem_queries.md`(`OQ-nnn`)에 둡니다. 요구사항 분석은 결정 기록을 입력으로 씁니다.
+- 스프린트 1은 SWE.1·SWE.2를 **전체 범위**로 베이스라인하고, 이후 스프린트는 변경분만 갱신하며 변경한 단계는 리뷰 게이트를 다시 거칩니다.
 - 추적성 매트릭스는 `docs/traceability.md` 하나로 관리하며, 산출물을 만들거나 바꿀 때마다 함께 갱신합니다. 모든 요구사항은 이후 산출물까지 양방향으로 추적되어야 합니다.
 
 ### 1.3 설계 단계 리뷰 게이트 (분석, 아키텍처 설계, 상세 설계)
@@ -56,6 +58,7 @@
 
 - 스프린트의 7단계가 모두 끝나면 **반드시 사용자에게 확인을 요청**합니다. 확인받기 전에는 다음 스프린트를 시작하지 않고, 스프린트 브랜치를 `develop`에 병합하지 않습니다.
 - 확인 요청 시 보고 내용: 스프린트 범위(요구사항 ID), 산출물 목록, 리뷰 ID와 결론, 테스트 결과와 커버리지(TDD/단위/통합/시스템 각각), 정적분석·메트릭·주석률 결과, 남은 이슈.
+- **품질 대시보드**: 확인을 요청하기 전에 `python tools/dashboard/dashboard.py --refresh --open`으로 모든 테스트와 품질 게이트를 다시 실행하고 대시보드(`build/dashboard/SPRINT-nn/index.html`)를 열어 사용자에게 보여 줍니다. 보고의 수치는 이 실행 결과를 씁니다. 사용자 확인을 `Confirm.md`에 기록하면 Hook(`.claude/hooks/sprint_dashboard.py`)이 그 스프린트의 최종 대시보드를 다시 만들어 엽니다.
 - 사용자가 확인하면 `Confirm.md`에 아래 형식으로 **증빙**을 추가합니다. 사용자의 명시적인 답변 없이 확인 기록을 만들지 않습니다.
 
 ```markdown
@@ -83,7 +86,7 @@
 
 ## 2. 소스코드 품질 기준
 
-`src/`의 모든 C 코드는 아래 기준을 **반드시** 만족합니다. 예외는 없습니다.
+`src/`의 모든 C 코드는 아래 기준을 **반드시** 만족합니다. 예외는 없습니다. (Web 시뮬레이터 래퍼 `sim/web/`의 Python 코드는 4장 예외에 따르며 이 장의 대상이 아닙니다.)
 
 ### 2.1 테스트 커버리지
 
@@ -165,6 +168,7 @@
 | 항목 | 도구 |
 |------|------|
 | 언어 / 컴파일러 | C11, **Clang 18 이상** (테스트 코드는 C++17, clang++) |
+| Web 시뮬레이터 래퍼 (예외) | Python 3.12, `sim/web/` (DEC-001) |
 | 빌드 도구 | **CMake (3.28 이상) + Ninja**, 테스트 실행은 CTest |
 | 정적분석 | Cppcheck |
 | 테스트 프레임워크 | Google Test / Google Mock |
@@ -172,14 +176,16 @@
 | 순환 복잡도 / 함수 길이 | Lizard |
 | 주석률 | CLOC |
 | MC/DC 테스트 케이스 생성 | CBMC + SAT Solver (MiniSat) |
+| API 문서 | Doxygen (`Doxyfile`) |
 | 빌드 환경 | Docker 이미지 **`claudecodeclang`** |
 
+- **Python 예외 (DEC-001)**: OEM이 PC/SIL·Web 환경을 Python 3.12로 지정했기 때문에, Web 시뮬레이터만 C 라이브러리를 호출하는 얇은 Python 래퍼(`sim/web/`)로 만듭니다. 래퍼에는 제어 로직을 두지 않고 입출력 변환과 HTTP 처리만 둡니다. 그 밖의 SW는 모두 C입니다.
 - **빌드 도구로 CMake + Ninja를 쓰는 이유**: Google Test/Mock과 CTest를 기본 지원하고, Clang 커버리지 옵션을 타깃별로(소스만 계측, 테스트 제외) 줄 수 있습니다. `compile_commands.json`을 만들어 Cppcheck, Lizard, clang-tidy가 같은 빌드 설정을 쓰게 할 수 있고, Ninja는 증분 빌드가 빠릅니다.
 - **Docker**: 모든 빌드, 테스트, 분석은 Docker 이미지 안에서 실행합니다. Docker 이미지 이름은 소문자만 허용되므로, 요청된 이름 `ClaudeCodeCLANG`은 `claudecodeclang`으로 씁니다.
   - 이미지 빌드: `docker build -t claudecodeclang docker/`
   - 실행: `docker run --rm -v "${PWD}:/work" -w /work claudecodeclang <명령>`
   - 도구 버전은 `docker/Dockerfile`에 고정하고, 버전을 바꿀 때는 이 문서와 함께 갱신합니다.
-- 이미지에 고정된 버전 (`docker/run.ps1 versions`로 확인): Clang/LLVM 23.1.8, CMake 3.28.3, Ninja 1.11.1, Cppcheck 2.13.0, Lizard 1.26.1, CLOC 1.98, CBMC 5.95.1 (MiniSat 2.2.1), GoogleTest 1.14.0.
+- 이미지에 고정된 버전 (`docker/run.ps1 versions`로 확인): Clang/LLVM 23.1.8, CMake 3.28.3, Ninja 1.11.1, Cppcheck 2.13.0, Lizard 1.26.1, CLOC 1.98, CBMC 5.95.1 (MiniSat 2.2.1), GoogleTest 1.14.0, Doxygen 1.9.8, Python 3.12.
 
 ### 4.1 실행 명령 (모두 Docker 안에서, Bash에서는 `docker/run.sh`)
 
@@ -188,6 +194,8 @@
 | 테스트 + 커버리지 | `docker/run.ps1 python3 .claude/skills/aspice-sw-unit-test/tools/run_tests.py <tdd\|unit\|integration\|system>` → `build/<kind>/report/summary.md` |
 | 품질 게이트 (Cppcheck, Lizard, CLOC, 코딩 규칙·주석 항목) | `docker/run.ps1 python3 .claude/skills/aspice-sw-implementation/tools/quality_gate.py` → `build/quality/summary.md` |
 | MC/DC 입력 생성 (CBMC) | `docker/run.ps1 python3 .claude/skills/aspice-sw-unit-test/tools/cbmc_mcdc.py --function <함수> <소스.c> -I <dir>` → `build/cbmc/<함수>.txt` |
+| API 문서 | `docker/run.ps1 doxygen` → `build/doxygen/html/index.html` |
+| 품질 대시보드 (호스트 Python, 표준 라이브러리만) | `python tools/dashboard/dashboard.py [--refresh] [--open]` → `build/dashboard/SPRINT-nn/index.html` (`--refresh`는 위 테스트 4종과 품질 게이트를 Docker에서 다시 실행) |
 | 컴포넌트 의존성 | `docker/run.ps1 python3 .claude/skills/aspice-sw-architecture/tools/check_dependencies.py src` |
 | 테스트 등록 | `test/<kind>/CMakeLists.txt`에 `add_sw_test(NAME … SOURCES … TESTS … [FAKES …])` (`cmake/SwTest.cmake`) |
 
@@ -198,7 +206,7 @@
 | 대상 | 형식 | 예 |
 |------|------|----|
 | OEM 입력 요구 | OEM 문서의 ID 그대로 | `OEM-SR-001`, `OEM-FR-002` |
-| SW 기능 요구사항 | `SWR-nnn` | `SWR-003` |
+| SW 기능 요구사항 | `SWR-nnn` (OEM 문서 9장이 예고한 번호를 그대로 사용, DEC-012) | `SWR-003` |
 | 품질 요구사항 (ISO 25010) | `NFR-Q-nnn` | `NFR-Q-001` |
 | 제한사항 | `NFR-L-nnn` | `NFR-L-001` |
 | 제약사항 | `NFR-C-nnn` | `NFR-C-001` |
@@ -212,18 +220,23 @@
 | 시스템 테스트 케이스 | `ST-nnn` | `ST-010` |
 | 스프린트 | `SPRINT-nn` | `SPRINT-01` |
 | 리뷰 기록 / 부적합 | `REV-nnn` / `REV-nnn-Fnn` | `REV-002-F03` |
+| 프로젝트 결정 | `DEC-nnn` | `DEC-003` |
+| OEM 질의 | `OQ-nnn` | `OQ-002` |
 
 소스와 테스트 코드는 Doxygen 주석의 `@trace` 태그로 상위 ID를 가리킵니다(예: `@trace SWR-003, MOD-SpeedLock`). Doxyfile에 `ALIASES += "trace=@par Trace:^^"`를 넣습니다.
 
 ## 6. 폴더 구조
 
 ```
+docs/00_project/            # SDP.md, decisions.md, oem_queries.md
 docs/01_requirements ~ 06_sw_verification, docs/reviews, docs/traceability.md
 src/<component>/            # 컴포넌트별 C 소스, 공개 인터페이스 *_if.h
 src/common/Std_Types.h
 test/tdd/  test/unit/  test/integration/  test/system/  test/fakes/
-build/tdd/  build/unit/  build/integration/  build/system/   # 결과·커버리지 (git 제외)
-docker/Dockerfile
+build/tdd/  build/unit/  build/integration/  build/system/  build/quality/  build/dashboard/   # 결과·커버리지·대시보드 (git 제외)
+sim/web/                    # Web 시뮬레이터 Python 래퍼 (스프린트 3)
+tools/dashboard/             # 테스트·정적 분석 품질 대시보드 (Python, 테스트: test_dashboard.py)
+docker/Dockerfile  Doxyfile
 Confirm.md  PROMPT.md
 ```
 

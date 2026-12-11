@@ -1,0 +1,18 @@
+# Doxygen configuration for the child lock SW (CLAUDE.md 2.4, 5)
+# Run inside the image: docker/run.ps1 doxygen   -> build/doxygen/html/index.html
+PROJECT_NAME           = "Electronic Child Lock SW"
+OUTPUT_DIRECTORY       = build/doxygen
+INPUT                  = src
+FILE_PATTERNS          = *.c *.h
+RECURSIVE              = YES
+OPTIMIZE_OUTPUT_FOR_C  = YES
+EXTRACT_ALL            = NO
+EXTRACT_STATIC         = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_NO_PARAMDOC       = YES
+WARN_LOGFILE           =
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+HAVE_DOT               = NO
+INPUT_ENCODING         = UTF-8
+ALIASES                += "trace=@par Trace:^^"
