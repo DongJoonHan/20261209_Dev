@@ -1,0 +1,1812 @@
+{
+ "project": {
+  "title": "ECL SW Verification 테스트 케이스 명세서 (SPRINT-01)",
+  "name": "전자식 차일드락 제어 SW",
+  "test_level": "SWE.6 Software Verification",
+  "basis_doc": "SRS-ECL (docs/01_requirements/SRS.md)",
+  "basis_version": "0.2",
+  "environment": "PC/SIL: Docker claudecodeclang, Google Test, IF-ChildLock(ChildLock_Init/Step), 고정 논리 시계",
+  "out_of_scope": "SPRINT-02/03 요구사항(scope_SPRINT-01.txt 밖), 상태·이력 조회 API와 Web 시뮬레이터(SPRINT-03), HIL·실차",
+  "common_preconditions": [
+   "ChildLock_Init(0) 후 20 ms 주기로 ChildLock_Step 호출",
+   "기본 스냅샷 S0: vehicle_speed_kph=0.0, gear=P, crash_status=NONE, 접근위험 false, fire/overtemp/adult false, ISOFIX false, ignition_on=true, sensor_fault=false, source_timestamp_s=now",
+   "테스트 코드: test/system/test_system_sprint01.cpp (TC ID = @test ID)"
+  ],
+  "author": "Claude Opus 5.5 (claude-opus-5-5)",
+  "created": "2026-12-11"
+ },
+ "requirements": [
+  {
+   "id": "SWR-001",
+   "title": "유효한 LOCK 명령: 선택 도어 LOCK",
+   "type": "functional",
+   "asil": "QM",
+   "verification_method": "SWE.6 PC/SIL"
+  },
+  {
+   "id": "SWR-002",
+   "title": "유효한 RELEASE 명령: 선택 도어 RELEASE",
+   "type": "functional",
+   "asil": "QM",
+   "verification_method": "SWE.6 PC/SIL"
+  },
+  {
+   "id": "SWR-003",
+   "title": "유효 차속 ≥ 3.0 km/h: 두 도어 LOCK",
+   "type": "functional",
+   "asil": "QM",
+   "verification_method": "SWE.6 PC/SIL"
+  },
+  {
+   "id": "SWR-004",
+   "title": "상위 순위 조건 도어에는 명령 미반영, REJECTED/PARTIAL",
+   "type": "functional",
+   "asil": "QM",
+   "verification_method": "SWE.6 PC/SIL"
+  },
+  {
+   "id": "SWR-013",
+   "title": "stale(200 ms 초과): DEGRADED, STALE, 출력 유지",
+   "type": "functional",
+   "asil": "ASIL B",
+   "verification_method": "SWE.6 PC/SIL"
+  },
+  {
+   "id": "SWR-020",
+   "title": "ignition_on FALSE: 두 도어 RELEASE",
+   "type": "functional",
+   "asil": "QM",
+   "verification_method": "SWE.6 PC/SIL"
+  },
+  {
+   "id": "SWR-022",
+   "title": "무효 필드: DEGRADED, INVALID, 출력 유지",
+   "type": "functional",
+   "asil": "ASIL B",
+   "verification_method": "SWE.6 PC/SIL"
+  },
+  {
+   "id": "SWR-023",
+   "title": "무효 명령: 미반영, INVALID",
+   "type": "functional",
+   "asil": "QM",
+   "verification_method": "SWE.6 PC/SIL"
+  },
+  {
+   "id": "SWR-024",
+   "title": "DEGRADED에서 유효 스냅샷: 그 주기에 재결정",
+   "type": "functional",
+   "asil": "ASIL B",
+   "verification_method": "SWE.6 PC/SIL"
+  },
+  {
+   "id": "SWR-025",
+   "title": "도어별 최고 순위 조건으로 결정",
+   "type": "functional",
+   "asil": "ASIL B",
+   "verification_method": "SWE.6 PC/SIL"
+  },
+  {
+   "id": "SWR-026",
+   "title": "시작 상태 RELEASE, INIT, NONE, INIT",
+   "type": "functional",
+   "asil": "ASIL B",
+   "verification_method": "SWE.6 PC/SIL"
+  },
+  {
+   "id": "SWR-030",
+   "title": "조건 없음: 출력 유지, NO_CHANGE",
+   "type": "functional",
+   "asil": "ASIL B",
+   "verification_method": "SWE.6 PC/SIL"
+  },
+  {
+   "id": "SWR-032",
+   "title": "스냅샷 시각 무효 조건",
+   "type": "functional",
+   "asil": "ASIL B",
+   "verification_method": "SWE.6 PC/SIL"
+  },
+  {
+   "id": "SWR-033",
+   "title": "state를 SRS 3.3 순서로 결정",
+   "type": "functional",
+   "asil": "ASIL B",
+   "verification_method": "SWE.6 PC/SIL"
+  },
+  {
+   "id": "SWR-034",
+   "title": "명령은 받은 주기에만 적용",
+   "type": "functional",
+   "asil": "ASIL B",
+   "verification_method": "SWE.6 PC/SIL"
+  },
+  {
+   "id": "NFR-Q-002",
+   "title": "stale 성립부터 DEGRADED까지 ≤ 100 ms",
+   "type": "non-functional",
+   "asil": "ASIL B",
+   "verification_method": "SWE.6 PC/SIL"
+  },
+  {
+   "id": "NFR-Q-006",
+   "title": "입력 이상 시 출력 불변 (페일 세이프)",
+   "type": "non-functional",
+   "asil": "ASIL B",
+   "verification_method": "SWE.6 PC/SIL"
+  }
+ ],
+ "test_design": [
+  {
+   "id": "TD-001-EP",
+   "technique": "동치 분할",
+   "requirement_ids": [
+    "SWR-001",
+    "SWR-002",
+    "SWR-023"
+   ],
+   "analysis": [
+    "입력 식별: 운전자 명령 side, action, source (SRS 3.1 OEM-IF-004)",
+    "분할 기준: 명령이 반영되는가(유효) / 거절되는가(무효, SWR-023)",
+    "유효 클래스: side 3 × source 4 × action 2 = 24조합. 조합 수가 작아 페어와이즈 없이 전수 실행",
+    "무효 클래스: side 미등록, action 미등록, source 미등록, 필드 누락 → 한 케이스에 하나씩"
+   ],
+   "items": [
+    {
+     "id": "EC-001-1",
+     "description": "유효 LOCK 명령 12조합",
+     "value": "side ∈ {left,right,all}, source ∈ 4종, action=lock",
+     "category": "유효",
+     "expected": "선택 도어 LOCK, APPLIED"
+    },
+    {
+     "id": "EC-001-2",
+     "description": "유효 RELEASE 명령 12조합",
+     "value": "action=unlock",
+     "category": "유효",
+     "expected": "선택 도어 RELEASE, APPLIED"
+    },
+    {
+     "id": "EC-023-0",
+     "description": "등록된 값만 가진 명령은 거절되지 않음",
+     "value": "EC-001-1과 같음",
+     "category": "유효",
+     "expected": "INVALID 아님"
+    },
+    {
+     "id": "EC-023-1",
+     "description": "side 미등록",
+     "value": "side = middle",
+     "category": "무효",
+     "expected": "INVALID, 출력·state·validity 불변"
+    },
+    {
+     "id": "EC-023-2",
+     "description": "action 미등록",
+     "value": "action = toggle",
+     "category": "무효",
+     "expected": "INVALID"
+    },
+    {
+     "id": "EC-023-3",
+     "description": "source 미등록",
+     "value": "source = sms",
+     "category": "무효",
+     "expected": "INVALID"
+    },
+    {
+     "id": "EC-023-4",
+     "description": "필드 누락",
+     "value": "action 없음",
+     "category": "무효",
+     "expected": "INVALID"
+    }
+   ]
+  },
+  {
+   "id": "TD-003-BVA",
+   "technique": "경계값 분석",
+   "requirement_ids": [
+    "SWR-003",
+    "SWR-004"
+   ],
+   "analysis": [
+    "경계 식별: '유효 차속이 3.0 km/h 이상' → 임계 3.0 포함, 범위 0.0~300.0",
+    "정밀도: SRS 검증기준 2.9/2.96/3.0/300.0, 변환은 0.1 km/h 버림(DEC-021)",
+    "선택 값: 2.9(아래), 2.96(버림 후 2.9), 3.0(경계), 300.0(상한)",
+    "생략: 3.1은 3.0과 같은 동작이고 SRS 검증기준에 없어 제외"
+   ],
+   "items": [
+    {
+     "id": "BV-003-1",
+     "description": "경계 아래",
+     "value": "2.9 km/h",
+     "category": "무효",
+     "expected": "출력 변화 없음"
+    },
+    {
+     "id": "BV-003-2",
+     "description": "버림으로 경계 아래가 되는 값",
+     "value": "2.96 km/h",
+     "category": "무효",
+     "expected": "출력 변화 없음"
+    },
+    {
+     "id": "BV-003-3",
+     "description": "경계",
+     "value": "3.0 km/h",
+     "category": "유효",
+     "expected": "1번째 주기에 LOCK/LOCK"
+    },
+    {
+     "id": "BV-003-4",
+     "description": "범위 상한",
+     "value": "300.0 km/h",
+     "category": "유효",
+     "expected": "LOCK/LOCK"
+    },
+    {
+     "id": "BV-003-5",
+     "description": "경계 위",
+     "value": "3.1 km/h",
+     "category": "유효",
+     "expected": "LOCK/LOCK",
+     "excluded_reason": "BV-003-3과 같은 동작, SRS 검증기준 밖"
+    }
+   ]
+  },
+  {
+   "id": "TD-013-BVA",
+   "technique": "경계값 분석",
+   "requirement_ids": [
+    "SWR-013",
+    "NFR-Q-002"
+   ],
+   "analysis": [
+    "경계 식별: 마지막 유효 스냅샷 시각 t, 'now − t > 200 ms'이면 stale",
+    "정밀도: 평가 주기 20 ms (DEC-006) → t+200(아직 신선), t+220(첫 stale 주기)",
+    "유효 클래스(신선): 매 주기 스냅샷"
+   ],
+   "items": [
+    {
+     "id": "BV-013-1",
+     "description": "한계",
+     "value": "now = t+200",
+     "category": "유효",
+     "expected": "NORMAL, VALID"
+    },
+    {
+     "id": "BV-013-2",
+     "description": "한계 넘은 첫 주기",
+     "value": "now = t+220",
+     "category": "무효",
+     "expected": "DEGRADED, STALE, INPUT_STALE, 출력 유지"
+    }
+   ]
+  },
+  {
+   "id": "TD-013-EP",
+   "technique": "동치 분할",
+   "requirement_ids": [
+    "SWR-013"
+   ],
+   "analysis": [
+    "입력 식별: 스냅샷 도착 간격",
+    "클래스: 신선(매 주기 도착) / stale(200 ms 초과, TD-013-BVA)"
+   ],
+   "items": [
+    {
+     "id": "EC-013-1",
+     "description": "매 주기 스냅샷(신선)",
+     "value": "20 ms마다 S0, 1 s",
+     "category": "유효",
+     "expected": "계속 NORMAL"
+    }
+   ]
+  },
+  {
+   "id": "TD-020-EP",
+   "technique": "동치 분할",
+   "requirement_ids": [
+    "SWR-020"
+   ],
+   "analysis": [
+    "입력 식별: ignition_on (OEM-IF-009)",
+    "클래스: 유효 FALSE / 유효 TRUE / 무효(누락)",
+    "TRUE는 다른 모든 케이스의 기본 입력이라 따로 만들지 않음"
+   ],
+   "items": [
+    {
+     "id": "EC-020-1",
+     "description": "유효 FALSE",
+     "value": "ignition_on = false",
+     "category": "유효",
+     "expected": "RELEASE/RELEASE, OFF"
+    },
+    {
+     "id": "EC-020-2",
+     "description": "누락",
+     "value": "ignition_on 없음",
+     "category": "무효",
+     "expected": "출력 유지, DEGRADED"
+    },
+    {
+     "id": "EC-020-3",
+     "description": "유효 TRUE",
+     "value": "ignition_on = true",
+     "category": "유효",
+     "expected": "해제 없음",
+     "excluded_reason": "모든 케이스의 기본 스냅샷 S0이 확인"
+    }
+   ]
+  },
+  {
+   "id": "TD-022-EP",
+   "technique": "동치 분할",
+   "requirement_ids": [
+    "SWR-022"
+   ],
+   "analysis": [
+    "입력 식별: crash_status, sensor_fault 외 스냅샷 필드와 crash_status 미정 값(SRS 3.1, SWR-022 검증기준)",
+    "분할 기준: 필드가 유효한가 / 누락·형식·범위 오류",
+    "무효 클래스는 케이스 하나에 하나씩. 무효 스냅샷에 ignition_on=false를 함께 넣어, 스냅샷이 잘못 쓰이면 출력이 RELEASE로 바뀌도록 함(판별력)"
+   ],
+   "items": [
+    {
+     "id": "EC-022-1",
+     "description": "차속 숫자 아님",
+     "value": "vehicle_speed_kph = \"fast\"",
+     "category": "무효",
+     "expected": "DEGRADED, INVALID, 출력 유지"
+    },
+    {
+     "id": "EC-022-2",
+     "description": "gear 미정 값",
+     "value": "gear = X",
+     "category": "무효",
+     "expected": "같음"
+    },
+    {
+     "id": "EC-022-3",
+     "description": "불리언 아닌 접근위험",
+     "value": "rear_left_approach_risk = \"yes\"",
+     "category": "무효",
+     "expected": "같음"
+    },
+    {
+     "id": "EC-022-4",
+     "description": "crash_status 미정 값",
+     "value": "crash_status = MAYBE",
+     "category": "무효",
+     "expected": "같음"
+    },
+    {
+     "id": "EC-022-5",
+     "description": "필드 누락",
+     "value": "fire_detected 없음",
+     "category": "무효",
+     "expected": "같음"
+    },
+    {
+     "id": "EC-022-6",
+     "description": "sensor_fault 무효",
+     "value": "sensor_fault 없음",
+     "category": "무효",
+     "expected": "같음",
+     "excluded_reason": "sensor_fault 평가(SWR-021)는 SPRINT-02 범위. 단위 테스트 UT-InputValidator-004가 필드 유효성 확인"
+    },
+    {
+     "id": "EC-022-7",
+     "description": "ignition_on 누락",
+     "value": "ignition_on 없음",
+     "category": "무효",
+     "expected": "같음"
+    }
+   ]
+  },
+  {
+   "id": "TD-022-BVA",
+   "technique": "경계값 분석",
+   "requirement_ids": [
+    "SWR-022",
+    "SWR-003"
+   ],
+   "analysis": [
+    "경계 식별: 차속 범위 0.0~300.0 km/h, 변환 전 값으로 검사(DEC-021)",
+    "정밀도: SRS 검증기준 -0.04, 300.04 (0.1 단위로 버리면 범위 안이 되는 값)"
+   ],
+   "items": [
+    {
+     "id": "BV-022-1",
+     "description": "하한",
+     "value": "0.0",
+     "category": "유효",
+     "expected": "VALID"
+    },
+    {
+     "id": "BV-022-2",
+     "description": "상한",
+     "value": "300.0",
+     "category": "유효",
+     "expected": "VALID"
+    },
+    {
+     "id": "BV-022-3",
+     "description": "상한 위",
+     "value": "300.04",
+     "category": "무효",
+     "expected": "INVALID"
+    },
+    {
+     "id": "BV-022-4",
+     "description": "하한 아래",
+     "value": "-0.04",
+     "category": "무효",
+     "expected": "INVALID"
+    }
+   ]
+  },
+  {
+   "id": "TD-032-BVA",
+   "technique": "경계값 분석",
+   "requirement_ids": [
+    "SWR-032"
+   ],
+   "analysis": [
+    "경계 식별: 마지막 유효 시각(이상이면 유효), now_ms(이하이면 유효), 범위 0~4,294,967.295 s",
+    "값 선택: SRS 검증기준 999/1,000 ms, 2,001 ms(now 2,000), -0.001 s, 최댓값",
+    "관찰: 무효 스냅샷이 마지막 유효 시각을 바꾸지 않았는지는 이후 stale 판정 시각으로 확인"
+   ],
+   "items": [
+    {
+     "id": "BV-032-1",
+     "description": "마지막 유효 − 1 ms",
+     "value": "1,000 후 999 ms",
+     "category": "무효",
+     "expected": "INVALID, 마지막 유효 시각 1,000 유지"
+    },
+    {
+     "id": "BV-032-2",
+     "description": "마지막 유효와 같은 시각",
+     "value": "1,000 ms",
+     "category": "유효",
+     "expected": "VALID"
+    },
+    {
+     "id": "BV-032-3",
+     "description": "now + 1 ms",
+     "value": "now 2,000, 2,001 ms",
+     "category": "무효",
+     "expected": "INVALID"
+    },
+    {
+     "id": "BV-032-4",
+     "description": "하한 아래",
+     "value": "-0.001 s",
+     "category": "무효",
+     "expected": "INVALID"
+    },
+    {
+     "id": "BV-032-5",
+     "description": "상한",
+     "value": "4,294,967.295 s",
+     "category": "유효",
+     "expected": "VALID"
+    }
+   ]
+  },
+  {
+   "id": "TD-032-EP",
+   "technique": "동치 분할",
+   "requirement_ids": [
+    "SWR-032"
+   ],
+   "analysis": [
+    "입력 식별: source_timestamp_s 존재 여부",
+    "무효 클래스: 누락 (범위·순서 경계는 TD-032-BVA)"
+   ],
+   "items": [
+    {
+     "id": "EC-032-1",
+     "description": "시각 누락",
+     "value": "source_timestamp_s 없음",
+     "category": "무효",
+     "expected": "INVALID"
+    }
+   ]
+  },
+  {
+   "id": "TD-025-DT",
+   "technique": "결정 테이블",
+   "requirement_ids": [
+    "SWR-025",
+    "SWR-004",
+    "SWR-020",
+    "SWR-030"
+   ],
+   "analysis": [
+    "조건 식별: SPRINT-01에 구현된 순위 4(입력 이상), 7(ignition off), 10(차속), 11(명령), 12(없음)",
+    "규칙: 인접 순위 쌍을 동시에 성립시켜 높은 순위가 이기는지 확인",
+    "순위 1~3, 5, 6, 8, 9 조합은 SPRINT-02에서 추가"
+   ],
+   "items": [
+    {
+     "id": "DT-025-1",
+     "description": "4 vs 7·10·11",
+     "category": "규칙",
+     "expected": "출력 유지, INPUT_INVALID, REJECTED"
+    },
+    {
+     "id": "DT-025-2",
+     "description": "7 vs 10·11",
+     "category": "규칙",
+     "expected": "RELEASE, IGNITION_OFF, REJECTED"
+    },
+    {
+     "id": "DT-025-3",
+     "description": "10 vs 11",
+     "category": "규칙",
+     "expected": "LOCK, AUTO_LOCK_SPEED, REJECTED"
+    },
+    {
+     "id": "DT-025-4",
+     "description": "11 vs 12 (도어 간)",
+     "category": "규칙",
+     "expected": "명령 도어만 변경, DRIVER_COMMAND"
+    },
+    {
+     "id": "DT-025-5",
+     "description": "12 단독",
+     "category": "규칙",
+     "expected": "출력 유지, NO_CHANGE"
+    },
+    {
+     "id": "DT-025-6",
+     "description": "10 단독 (유지 대신 결정)",
+     "category": "규칙",
+     "expected": "LOCK, AUTO_LOCK_SPEED"
+    },
+    {
+     "id": "DT-025-7",
+     "description": "순위 1~3, 5, 6, 8, 9 관련 규칙",
+     "category": "규칙",
+     "excluded_reason": "SPRINT-02 범위(충돌, 접근위험, sensor fault, 화재·과온·성인, ISOFIX)"
+    }
+   ]
+  },
+  {
+   "id": "TD-033-ST",
+   "technique": "상태 전이",
+   "requirement_ids": [
+    "SWR-033",
+    "SWR-026",
+    "SWR-024",
+    "SWR-034"
+   ],
+   "analysis": [
+    "상태: INIT, NORMAL, OFF, DEGRADED (FAULT, OVERRIDE는 SPRINT-02)",
+    "전이: 시작, 유효 스냅샷, ignition off/on, 무효 스냅샷, 회복",
+    "명령 수명: 명령은 받은 주기에만 존재하는 이벤트로 모델링"
+   ],
+   "items": [
+    {
+     "id": "TR-033-1",
+     "description": "시작 → INIT",
+     "category": "유효 전이",
+     "expected": "RELEASE/RELEASE, INIT, NONE"
+    },
+    {
+     "id": "TR-033-2",
+     "description": "INIT → NORMAL",
+     "category": "유효 전이",
+     "expected": "NORMAL"
+    },
+    {
+     "id": "TR-033-3",
+     "description": "NORMAL → OFF",
+     "category": "유효 전이",
+     "expected": "OFF"
+    },
+    {
+     "id": "TR-033-4",
+     "description": "OFF → NORMAL",
+     "category": "유효 전이",
+     "expected": "NORMAL"
+    },
+    {
+     "id": "TR-033-5",
+     "description": "NORMAL → DEGRADED → NORMAL",
+     "category": "유효 전이",
+     "expected": "DEGRADED, NORMAL"
+    },
+    {
+     "id": "TR-033-6",
+     "description": "FAULT, OVERRIDE 관련 전이",
+     "category": "유효 전이",
+     "excluded_reason": "SPRINT-02 범위"
+    },
+    {
+     "id": "TR-024-1",
+     "description": "DEGRADED → NORMAL (조건 없음)",
+     "category": "유효 전이",
+     "expected": "같은 주기 NORMAL, NO_CHANGE"
+    },
+    {
+     "id": "TR-024-2",
+     "description": "DEGRADED → NORMAL (차속 3.0)",
+     "category": "유효 전이",
+     "expected": "같은 주기 LOCK/LOCK"
+    },
+    {
+     "id": "TR-024-3",
+     "description": "DEGRADED → DEGRADED (무효 반복)",
+     "category": "유효 전이",
+     "expected": "출력 유지"
+    },
+    {
+     "id": "TR-034-1",
+     "description": "DEGRADED 주기 명령 → 회복 주기",
+     "category": "무효 전이",
+     "expected": "명령 미적용, NONE"
+    },
+    {
+     "id": "TR-034-2",
+     "description": "명령 주기 → 다음 주기",
+     "category": "유효 전이",
+     "expected": "APPLIED 후 NONE"
+    },
+    {
+     "id": "TR-003-1",
+     "description": "3.0 → 2.9 km/h 후 RELEASE 명령 적용(히스테리시스 없음)",
+     "category": "유효 전이",
+     "expected": "RELEASE, APPLIED"
+    }
+   ]
+  },
+  {
+   "id": "TD-033-DT",
+   "technique": "결정 테이블",
+   "requirement_ids": [
+    "SWR-033"
+   ],
+   "analysis": [
+    "SRS 3.3 표 순서(처음 성립하는 조건)를 인접 쌍으로 확인",
+    "SPRINT-01 범위 쌍: INIT-DEGRADED, DEGRADED-OFF"
+   ],
+   "items": [
+    {
+     "id": "DT-033-1",
+     "description": "INIT과 무효 스냅샷 동시",
+     "category": "규칙",
+     "expected": "INIT"
+    },
+    {
+     "id": "DT-033-2",
+     "description": "DEGRADED와 OFF 동시",
+     "category": "규칙",
+     "expected": "DEGRADED"
+    },
+    {
+     "id": "DT-033-3",
+     "description": "FAULT·OVERRIDE 포함 쌍",
+     "category": "규칙",
+     "excluded_reason": "SPRINT-02 범위"
+    }
+   ]
+  },
+  {
+   "id": "TD-026-BVA",
+   "technique": "경계값 분석",
+   "requirement_ids": [
+    "SWR-026",
+    "SWR-033"
+   ],
+   "analysis": [
+    "경계 식별: 시작 후 200 ms 창(포함)",
+    "값: 200 ms(창 안), 220 ms(창 후 첫 주기)"
+   ],
+   "items": [
+    {
+     "id": "BV-026-1",
+     "description": "창 끝",
+     "value": "now = 200",
+     "category": "유효",
+     "expected": "INIT"
+    },
+    {
+     "id": "BV-026-2",
+     "description": "창 후 첫 주기",
+     "value": "now = 220",
+     "category": "무효",
+     "expected": "DEGRADED, RELEASE 유지"
+    }
+   ]
+  }
+ ],
+ "pict_models": [],
+ "test_cases": [
+  {
+   "id": "ST-001",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-001",
+    "SWR-023"
+   ],
+   "objective": "a valid LOCK command locks exactly the selected doors for all 4 sources x 3 sides.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "S0 at 20 ms with command (side, lock, source), side in {left, right, all}, source in {physical_button, avn, voice, mobile_app}",
+   "procedure": [
+    "For each of 12 combinations: ChildLock_Init(0); ChildLock_Step(20, S0, command)."
+   ],
+   "expected": "selected doors LOCK, other door RELEASE; DRIVER_COMMAND; APPLIED (first cycle)",
+   "technique": "동치 분할",
+   "polarity": "긍정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "EC-001-1",
+    "EC-023-0"
+   ]
+  },
+  {
+   "id": "ST-002",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-002"
+   ],
+   "objective": "a valid RELEASE command releases exactly the selected doors for all 4 sources x 3 sides.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 ms: S0 + lock all; 40 ms: S0 + (side, unlock, source)",
+   "procedure": [
+    "For each of 12 combinations: Init(0); Step(20, lock all); Step(40, unlock)."
+   ],
+   "expected": "at 40 ms selected doors RELEASE, other door LOCK; DRIVER_COMMAND; APPLIED",
+   "technique": "동치 분할",
+   "polarity": "긍정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "EC-001-2"
+   ]
+  },
+  {
+   "id": "ST-003",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-023"
+   ],
+   "objective": "side = \"middle\" is rejected as INVALID without changing outputs, state or input_validity.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 ms: lock all; 40 ms: side = middle, action = unlock, source = physical_button",
+   "procedure": [
+    "Step(20, S0, lock all).",
+    "Step(40, S0, invalid command)."
+   ],
+   "expected": "LOCK/LOCK, NORMAL, VALID, NO_CHANGE, INVALID",
+   "technique": "동치 분할",
+   "polarity": "부정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "EC-023-1"
+   ]
+  },
+  {
+   "id": "ST-004",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-023"
+   ],
+   "objective": "action = \"toggle\" is rejected as INVALID.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 ms: lock all; 40 ms: side = all, action = toggle",
+   "procedure": [
+    "Step(20, S0, lock all).",
+    "Step(40, S0, invalid command)."
+   ],
+   "expected": "LOCK/LOCK, NORMAL, VALID, NO_CHANGE, INVALID",
+   "technique": "동치 분할",
+   "polarity": "부정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "EC-023-2"
+   ]
+  },
+  {
+   "id": "ST-005",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-023"
+   ],
+   "objective": "source = \"sms\" is rejected as INVALID.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 ms: lock all; 40 ms: side = all, action = unlock, source = sms",
+   "procedure": [
+    "Step(20, S0, lock all).",
+    "Step(40, S0, invalid command)."
+   ],
+   "expected": "LOCK/LOCK, NORMAL, VALID, NO_CHANGE, INVALID",
+   "technique": "동치 분할",
+   "polarity": "부정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "EC-023-3"
+   ]
+  },
+  {
+   "id": "ST-006",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-023"
+   ],
+   "objective": "a command with a missing field is rejected as INVALID.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 ms: lock all; 40 ms: side = all, action missing, source = avn",
+   "procedure": [
+    "Step(20, S0, lock all).",
+    "Step(40, S0, invalid command)."
+   ],
+   "expected": "LOCK/LOCK, NORMAL, VALID, NO_CHANGE, INVALID",
+   "technique": "동치 분할",
+   "polarity": "부정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "EC-023-4"
+   ]
+  },
+  {
+   "id": "ST-007",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-001",
+    "SWR-004",
+    "SWR-020"
+   ],
+   "objective": "a LOCK command is not applied while a higher-priority condition (ignition off) decides the doors.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 ms: S0 with ignition_on = false + lock all",
+   "procedure": [
+    "Step(20)."
+   ],
+   "expected": "RELEASE/RELEASE, IGNITION_OFF, REJECTED, state OFF",
+   "technique": "결정 테이블",
+   "polarity": "부정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "DT-025-2"
+   ]
+  },
+  {
+   "id": "ST-008",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-002",
+    "SWR-004"
+   ],
+   "objective": "a RELEASE command at 3.0 km/h is not applied (SWR-004 example).",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 ms: speed 3.0; 40 ms: speed 3.0 + unlock all",
+   "procedure": [
+    "Step(20).",
+    "Step(40)."
+   ],
+   "expected": "LOCK/LOCK, AUTO_LOCK_SPEED, REJECTED",
+   "technique": "결정 테이블",
+   "polarity": "부정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "DT-025-3"
+   ]
+  },
+  {
+   "id": "ST-009",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-003",
+    "SWR-004"
+   ],
+   "objective": "after speed drops from 3.0 to 2.9 km/h a RELEASE command is applied (no hysteresis).",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 ms: speed 3.0; 40 ms: speed 2.9 + unlock all",
+   "procedure": [
+    "Step(20).",
+    "Step(40)."
+   ],
+   "expected": "RELEASE/RELEASE, DRIVER_COMMAND, APPLIED",
+   "technique": "경계값 분석, 상태 전이",
+   "polarity": "긍정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "BV-003-1",
+    "TR-003-1"
+   ]
+  },
+  {
+   "id": "ST-010",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-003"
+   ],
+   "objective": "at exactly 3.0 km/h both doors lock in the first cycle.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 ms: vehicle_speed_kph = 3.0",
+   "procedure": [
+    "Step(20)."
+   ],
+   "expected": "LOCK/LOCK, AUTO_LOCK_SPEED, NORMAL",
+   "technique": "경계값 분석",
+   "polarity": "긍정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "BV-003-3"
+   ]
+  },
+  {
+   "id": "ST-011",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-003",
+    "SWR-022"
+   ],
+   "objective": "at the range maximum 300.0 km/h the speed is valid and both doors lock.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 ms: vehicle_speed_kph = 300.0",
+   "procedure": [
+    "Step(20)."
+   ],
+   "expected": "LOCK/LOCK, AUTO_LOCK_SPEED, VALID",
+   "technique": "경계값 분석",
+   "polarity": "긍정",
+   "case_kind": "엣지",
+   "derivation_ids": [
+    "BV-003-4",
+    "BV-022-2"
+   ]
+  },
+  {
+   "id": "ST-012",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-003"
+   ],
+   "objective": "2.9 km/h and 2.96 km/h (floored to 2.9) do not lock.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 ms: speed 2.9; 40 ms: speed 2.96",
+   "procedure": [
+    "Step(20).",
+    "Step(40)."
+   ],
+   "expected": "both cycles RELEASE/RELEASE, NO_CHANGE",
+   "technique": "경계값 분석",
+   "polarity": "부정",
+   "case_kind": "엣지",
+   "derivation_ids": [
+    "BV-003-1",
+    "BV-003-2"
+   ]
+  },
+  {
+   "id": "ST-013",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-013",
+    "NFR-Q-002"
+   ],
+   "objective": "stale is detected in the first cycle after 200 ms and the outputs are held.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 ms: speed 3.0 (last valid t = 20); no snapshot at 220 and 240",
+   "procedure": [
+    "Step(20).",
+    "Step(220, none).",
+    "Step(240, none)."
+   ],
+   "expected": "220 (t+200): NORMAL, VALID. 240 (t+220): DEGRADED, STALE, INPUT_STALE, LOCK/LOCK",
+   "technique": "경계값 분석",
+   "polarity": "긍정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "BV-013-1",
+    "BV-013-2"
+   ]
+  },
+  {
+   "id": "ST-014",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-013"
+   ],
+   "objective": "with a snapshot every cycle the input never becomes stale.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "S0 every 20 ms from 20 to 1000 ms",
+   "procedure": [
+    "Step every 20 ms."
+   ],
+   "expected": "every cycle NORMAL, VALID",
+   "technique": "동치 분할",
+   "polarity": "부정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "EC-013-1"
+   ]
+  },
+  {
+   "id": "ST-015",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-020",
+    "SWR-033"
+   ],
+   "objective": "ignition off releases both doors in the first cycle.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 ms: S0 + lock all; 40 ms: S0 with ignition_on = false",
+   "procedure": [
+    "Step(20).",
+    "Step(40)."
+   ],
+   "expected": "40 ms: RELEASE/RELEASE, OFF, IGNITION_OFF",
+   "technique": "동치 분할",
+   "polarity": "긍정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "EC-020-1"
+   ]
+  },
+  {
+   "id": "ST-016",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-020",
+    "SWR-022"
+   ],
+   "objective": "a missing ignition_on does not release (invalid input has priority 4).",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 ms: speed 3.0; 40 ms: S0 with ignition_on missing",
+   "procedure": [
+    "Step(20).",
+    "Step(40)."
+   ],
+   "expected": "LOCK/LOCK, DEGRADED, INVALID, INPUT_INVALID",
+   "technique": "동치 분할",
+   "polarity": "부정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "EC-020-2",
+    "EC-022-7"
+   ]
+  },
+  {
+   "id": "ST-017",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-022"
+   ],
+   "objective": "speed 300.04 km/h (over range before conversion) makes the snapshot invalid.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 ms: speed 3.0; 40 ms: speed 300.04, ignition_on = false",
+   "procedure": [
+    "Step(20).",
+    "Step(40)."
+   ],
+   "expected": "LOCK/LOCK held, DEGRADED, INVALID, INPUT_INVALID",
+   "technique": "경계값 분석",
+   "polarity": "부정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "BV-022-3"
+   ]
+  },
+  {
+   "id": "ST-018",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-022"
+   ],
+   "objective": "speed -0.04 km/h makes the snapshot invalid.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 ms: speed 3.0; 40 ms: speed -0.04, ignition_on = false",
+   "procedure": [
+    "Step(20).",
+    "Step(40)."
+   ],
+   "expected": "LOCK/LOCK held, DEGRADED, INVALID, INPUT_INVALID",
+   "technique": "경계값 분석",
+   "polarity": "부정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "BV-022-4"
+   ]
+  },
+  {
+   "id": "ST-019",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-022"
+   ],
+   "objective": "a non-numeric speed makes the snapshot invalid.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 ms: speed 3.0; 40 ms: vehicle_speed_kph = \"fast\" (bad format), ignition_on = false",
+   "procedure": [
+    "Step(20).",
+    "Step(40)."
+   ],
+   "expected": "LOCK/LOCK held, DEGRADED, INVALID, INPUT_INVALID",
+   "technique": "동치 분할",
+   "polarity": "부정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "EC-022-1"
+   ]
+  },
+  {
+   "id": "ST-020",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-022"
+   ],
+   "objective": "gear = \"X\" makes the snapshot invalid.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 ms: speed 3.0; 40 ms: gear = X, ignition_on = false",
+   "procedure": [
+    "Step(20).",
+    "Step(40)."
+   ],
+   "expected": "LOCK/LOCK held, DEGRADED, INVALID, INPUT_INVALID",
+   "technique": "동치 분할",
+   "polarity": "부정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "EC-022-2"
+   ]
+  },
+  {
+   "id": "ST-021",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-022"
+   ],
+   "objective": "a non-boolean approach risk makes the snapshot invalid.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 ms: speed 3.0; 40 ms: rear_left_approach_risk = \"yes\" (bad format), ignition_on = false",
+   "procedure": [
+    "Step(20).",
+    "Step(40)."
+   ],
+   "expected": "LOCK/LOCK held, DEGRADED, INVALID, INPUT_INVALID",
+   "technique": "동치 분할",
+   "polarity": "부정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "EC-022-3"
+   ]
+  },
+  {
+   "id": "ST-022",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-022"
+   ],
+   "objective": "an unknown crash_status makes the snapshot invalid (DEGRADED, INVALID).",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 ms: speed 3.0; 40 ms: crash_status = MAYBE (code 3), ignition_on = false",
+   "procedure": [
+    "Step(20).",
+    "Step(40)."
+   ],
+   "expected": "LOCK/LOCK held, DEGRADED, INVALID, INPUT_INVALID",
+   "technique": "동치 분할",
+   "polarity": "부정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "EC-022-4"
+   ]
+  },
+  {
+   "id": "ST-023",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-022"
+   ],
+   "objective": "a missing field (fire_detected) makes the snapshot invalid.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 ms: speed 3.0; 40 ms: fire_detected missing, ignition_on = false",
+   "procedure": [
+    "Step(20).",
+    "Step(40)."
+   ],
+   "expected": "LOCK/LOCK held, DEGRADED, INVALID, INPUT_INVALID",
+   "technique": "동치 분할",
+   "polarity": "부정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "EC-022-5"
+   ]
+  },
+  {
+   "id": "ST-024",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-022"
+   ],
+   "objective": "speeds 0.0 and 300.0 km/h are valid range ends.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 ms: speed 0.0; 40 ms: speed 300.0",
+   "procedure": [
+    "Step(20).",
+    "Step(40)."
+   ],
+   "expected": "20: NORMAL, VALID, NO_CHANGE. 40: VALID, LOCK/LOCK",
+   "technique": "경계값 분석",
+   "polarity": "긍정",
+   "case_kind": "엣지",
+   "derivation_ids": [
+    "BV-022-1",
+    "BV-022-2"
+   ]
+  },
+  {
+   "id": "ST-025",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-024"
+   ],
+   "objective": "a valid snapshot in DEGRADED restores NORMAL and re-decides outputs in the same cycle.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 S0; 40 gear X; 60 S0; 80 gear X; 100 speed 3.0",
+   "procedure": [
+    "Step each cycle."
+   ],
+   "expected": "40 DEGRADED; 60 NORMAL, VALID, NO_CHANGE; 80 DEGRADED; 100 NORMAL, LOCK/LOCK, AUTO_LOCK_SPEED",
+   "technique": "상태 전이",
+   "polarity": "긍정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "TR-024-1",
+    "TR-024-2"
+   ]
+  },
+  {
+   "id": "ST-026",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-024",
+    "SWR-022"
+   ],
+   "objective": "another invalid snapshot in DEGRADED keeps DEGRADED and the held outputs.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 speed 3.0; 40 gear X; 60 gear X with speed 0 and ignition_on = false",
+   "procedure": [
+    "Step each cycle."
+   ],
+   "expected": "60: LOCK/LOCK, DEGRADED, INVALID, INPUT_INVALID",
+   "technique": "상태 전이",
+   "polarity": "부정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "TR-024-3"
+   ]
+  },
+  {
+   "id": "ST-027",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-032"
+   ],
+   "objective": "a snapshot older than the last valid one (999 ms after 1,000 ms) is invalid and does not move the last valid time.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "1000: speed 3.0 at ts 1.000 s; 1100: ts 0.999 s, ignition_on = false; 1200 and 1220: no snapshot",
+   "procedure": [
+    "Step(1000).",
+    "Step(1100).",
+    "Step(1200).",
+    "Step(1220)."
+   ],
+   "expected": "1100: LOCK/LOCK, DEGRADED, INVALID. 1200: VALID (1200 - 1000 = 200). 1220: STALE",
+   "technique": "경계값 분석",
+   "polarity": "부정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "BV-032-1"
+   ]
+  },
+  {
+   "id": "ST-028",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-032"
+   ],
+   "objective": "a snapshot time later than now (2,001 ms at now 2,000) is invalid.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "1900: speed 3.0 at ts 1.900 s; 2000: ts 2.001 s, ignition_on = false; 2101: no snapshot",
+   "procedure": [
+    "Step(1900).",
+    "Step(2000).",
+    "Step(2101)."
+   ],
+   "expected": "2000: LOCK/LOCK, DEGRADED, INVALID. 2101: STALE (last valid still 1900)",
+   "technique": "경계값 분석",
+   "polarity": "부정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "BV-032-3"
+   ]
+  },
+  {
+   "id": "ST-029",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-032"
+   ],
+   "objective": "a negative snapshot time (-0.001 s) is invalid.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 speed 3.0; 40: source_timestamp_s = -0.001, ignition_on = false",
+   "procedure": [
+    "Step(20).",
+    "Step(40)."
+   ],
+   "expected": "LOCK/LOCK, DEGRADED, INVALID, INPUT_INVALID",
+   "technique": "경계값 분석",
+   "polarity": "부정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "BV-032-4"
+   ]
+  },
+  {
+   "id": "ST-030",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-032"
+   ],
+   "objective": "a missing snapshot time is invalid.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 speed 3.0; 40: source_timestamp_s missing, ignition_on = false",
+   "procedure": [
+    "Step(20).",
+    "Step(40)."
+   ],
+   "expected": "LOCK/LOCK, DEGRADED, INVALID, INPUT_INVALID",
+   "technique": "동치 분할",
+   "polarity": "부정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "EC-032-1"
+   ]
+  },
+  {
+   "id": "ST-031",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-032"
+   ],
+   "objective": "a snapshot with the same time as the last valid one (1,000 ms) is valid.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "1000: speed 3.0 at ts 1.000 s; 1100: ts 1.000 s, ignition_on = false",
+   "procedure": [
+    "Step(1000).",
+    "Step(1100)."
+   ],
+   "expected": "1100: VALID, RELEASE/RELEASE, OFF, IGNITION_OFF",
+   "technique": "경계값 분석",
+   "polarity": "긍정",
+   "case_kind": "엣지",
+   "derivation_ids": [
+    "BV-032-2"
+   ]
+  },
+  {
+   "id": "ST-032",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-032"
+   ],
+   "objective": "the largest valid snapshot time 4,294,967.295 s is accepted.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "ChildLock_Init(4,294,967,000); at now 4,294,967,295: snapshot ts 4,294,967.295 s, speed 3.0",
+   "procedure": [
+    "Init.",
+    "Step(4,294,967,295)."
+   ],
+   "expected": "VALID, NORMAL, LOCK/LOCK",
+   "technique": "경계값 분석",
+   "polarity": "긍정",
+   "case_kind": "엣지",
+   "derivation_ids": [
+    "BV-032-5"
+   ]
+  },
+  {
+   "id": "ST-033",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-025"
+   ],
+   "objective": "adjacent implemented priorities resolve as SRS 4.1 (7 > 10, 10 > 11, 11 > 12).",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "(a) ignition off + speed 3.0; (b) speed 3.0 + unlock all; (c) lock left only, no other condition",
+   "procedure": [
+    "For each: Init(0); Step(20)."
+   ],
+   "expected": "(a) RELEASE/RELEASE IGNITION_OFF; (b) LOCK/LOCK AUTO_LOCK_SPEED REJECTED; (c) LOCK/RELEASE DRIVER_COMMAND",
+   "technique": "결정 테이블",
+   "polarity": "긍정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "DT-025-2",
+    "DT-025-3",
+    "DT-025-4"
+   ]
+  },
+  {
+   "id": "ST-034",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-025",
+    "SWR-022"
+   ],
+   "objective": "invalid input (priority 4) blocks ignition off, speed and driver command.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 speed 3.0; 40: gear X with ignition_on = false + unlock all",
+   "procedure": [
+    "Step(20).",
+    "Step(40)."
+   ],
+   "expected": "LOCK/LOCK, DEGRADED, INVALID, INPUT_INVALID, REJECTED",
+   "technique": "결정 테이블",
+   "polarity": "부정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "DT-025-1"
+   ]
+  },
+  {
+   "id": "ST-035",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-026",
+    "SWR-033"
+   ],
+   "objective": "the start state is RELEASE/RELEASE, INIT, NONE, reason INIT.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "no snapshot at 20 ms",
+   "procedure": [
+    "Step(20, none)."
+   ],
+   "expected": "RELEASE/RELEASE, INIT, NONE, INIT, command NONE",
+   "technique": "상태 전이",
+   "polarity": "긍정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "TR-033-1"
+   ]
+  },
+  {
+   "id": "ST-036",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-026",
+    "SWR-033"
+   ],
+   "objective": "without a snapshot until 220 ms the SW leaves INIT for DEGRADED and keeps RELEASE.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "no snapshot at 200 and 220 ms",
+   "procedure": [
+    "Step(200, none).",
+    "Step(220, none)."
+   ],
+   "expected": "200: INIT. 220: DEGRADED, NONE, INPUT_STALE, RELEASE/RELEASE",
+   "technique": "경계값 분석",
+   "polarity": "부정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "BV-026-1",
+    "BV-026-2"
+   ]
+  },
+  {
+   "id": "ST-037",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-030"
+   ],
+   "objective": "with no condition the previous outputs (LOCK, RELEASE) are kept with NO_CHANGE.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20: S0 + lock left; 40: S0",
+   "procedure": [
+    "Step(20).",
+    "Step(40)."
+   ],
+   "expected": "40: LOCK/RELEASE, NO_CHANGE, command NONE",
+   "technique": "결정 테이블",
+   "polarity": "긍정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "DT-025-5"
+   ]
+  },
+  {
+   "id": "ST-038",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-030"
+   ],
+   "objective": "when a condition holds the outputs are not simply kept (no NO_CHANGE).",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20: S0 + lock left; 40: speed 3.0",
+   "procedure": [
+    "Step(20).",
+    "Step(40)."
+   ],
+   "expected": "40: LOCK/LOCK, AUTO_LOCK_SPEED",
+   "technique": "결정 테이블",
+   "polarity": "부정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "DT-025-6"
+   ]
+  },
+  {
+   "id": "ST-039",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-033"
+   ],
+   "objective": "the state follows the SRS 3.3 transitions INIT -> NORMAL -> OFF -> NORMAL -> DEGRADED -> NORMAL.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20 none; 40 S0; 60 ignition off; 80 S0; 100 gear X; 120 S0",
+   "procedure": [
+    "Step each cycle."
+   ],
+   "expected": "INIT, NORMAL, OFF, NORMAL, DEGRADED, NORMAL",
+   "technique": "상태 전이",
+   "polarity": "긍정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "TR-033-2",
+    "TR-033-3",
+    "TR-033-4",
+    "TR-033-5"
+   ]
+  },
+  {
+   "id": "ST-040",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-033"
+   ],
+   "objective": "a lower state is not reported when a higher one holds (INIT over DEGRADED, DEGRADED over OFF).",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20: gear X (start window); 40: S0; 60: gear X with ignition_on = false",
+   "procedure": [
+    "Step each cycle."
+   ],
+   "expected": "20: INIT, reason INIT. 60: DEGRADED (not OFF), INPUT_INVALID",
+   "technique": "결정 테이블",
+   "polarity": "부정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "DT-033-1",
+    "DT-033-2"
+   ]
+  },
+  {
+   "id": "ST-041",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-034"
+   ],
+   "objective": "a RELEASE rejected in a DEGRADED cycle is not applied later when the input recovers (SWR-034 example).",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20: S0 + lock all; 40: gear X + unlock all; 60: S0 without command",
+   "procedure": [
+    "Step each cycle."
+   ],
+   "expected": "40: LOCK/LOCK, REJECTED. 60: NORMAL, LOCK/LOCK, NO_CHANGE, command NONE",
+   "technique": "상태 전이",
+   "polarity": "부정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "TR-034-1"
+   ]
+  },
+  {
+   "id": "ST-042",
+   "type": "functional",
+   "basis_ids": [
+    "SWR-034"
+   ],
+   "objective": "a command is applied in the cycle it is received and the next cycle without a command reports NONE.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20: S0 + lock right; 40: S0",
+   "procedure": [
+    "Step(20).",
+    "Step(40)."
+   ],
+   "expected": "20: RELEASE/LOCK, APPLIED. 40: RELEASE/LOCK, NONE",
+   "technique": "상태 전이",
+   "polarity": "긍정",
+   "case_kind": "일반",
+   "derivation_ids": [
+    "TR-034-2"
+   ]
+  },
+  {
+   "id": "ST-043",
+   "type": "non-functional",
+   "basis_ids": [
+    "NFR-Q-002",
+    "SWR-013"
+   ],
+   "objective": "measure the delay from stale (more than 200 ms) to DEGRADED for 20 phase offsets of the snapshot time.",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "at now 1000: valid snapshot with ts = 1000 - k ms, k = 0..19; then 20 ms cycles without snapshot",
+   "procedure": [
+    "For each k: Init(0); Step(1000, snapshot); step every 20 ms until DEGRADED; delay = T_degraded - (ts + 200)."
+   ],
+   "expected": "every delay <= 100 ms (requirement); maximum delay <= 20 ms (design goal); DEGRADED never before ts + 200",
+   "technique": "성능 측정",
+   "polarity": "긍정",
+   "case_kind": "일반",
+   "quality_characteristic": "성능 효율성",
+   "sub_characteristic": "시간 반응성",
+   "measurement": "PC/SIL 고정 시계(논리 시간). 스냅샷 시각 위상 k = 0~19 ms 20가지, 위상마다 20 ms 주기로 DEGRADED가 처음 보고된 평가 시각 T를 찾아 지연 = T − (스냅샷 시각 + 200 ms) 계산. 최댓값을 Google Test 속성 max_stale_delay_ms로 기록",
+   "acceptance_criteria": "20가지 위상 모두 지연 ≤ 100 ms (요구), 최대 지연 ≤ 20 ms (설계 목표), 표본 20",
+   "derivation": "SWA 5.3 타이밍 예산: 최악 지연은 1 평가 주기. 위상을 바꿔 최악값을 찾음"
+  },
+  {
+   "id": "ST-044",
+   "type": "non-functional",
+   "basis_ids": [
+    "NFR-Q-006",
+    "SWR-013",
+    "SWR-022",
+    "SWR-032"
+   ],
+   "objective": "under 10,000 cycles of abnormal input the outputs never change (fail-safe hold).",
+   "limitations": "PC/SIL 논리 시간, IF-ChildLock 직접 호출(Web 시뮬레이터는 SPRINT-03). 실차 신호·구동기 피드백은 범위 밖(NFR-L-001, 003)",
+   "preconditions": [
+    "공통 사전조건"
+   ],
+   "inputs": "20: speed 3.0 (LOCK/LOCK); then 10,000 cycles rotating: invalid snapshot (gear X, ignition off, unlock all), snapshot older than the last valid one (ignition off), no snapshot",
+   "procedure": [
+    "Step(20).",
+    "Run the 10,000 abnormal cycles and count output changes."
+   ],
+   "expected": "output changes = 0; every cycle with an abnormal snapshot, and every cycle after 220 ms, DEGRADED; every command REJECTED",
+   "technique": "스트레스 시험, 결함 주입",
+   "polarity": "부정",
+   "case_kind": "스트레스",
+   "quality_characteristic": "안전성",
+   "sub_characteristic": "페일 세이프",
+   "measurement": "LOCK/LOCK 상태에서 이상 입력 10,000 주기(무효 필드 + 해제 명령, 과거 시각 스냅샷, 스냅샷 없음을 번갈아)를 주입하고 출력 변경 횟수를 센다. 결과를 Google Test 속성 output_changes로 기록",
+   "acceptance_criteria": "출력 변경 0회, 이상 스냅샷 주기와 220 ms 이후 주기 모두 DEGRADED, 해제 명령 모두 REJECTED",
+   "derivation": "NFR-Q-006 측정 방법(이상 주입 시 출력 변경 횟수)을 고빈도로 반복해 저하 없이 유지되는지 확인"
+  }
+ ],
+ "proposals": []
+}
