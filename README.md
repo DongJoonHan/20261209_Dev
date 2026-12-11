@@ -216,6 +216,6 @@ Gitflow를 따릅니다. `main`과 `develop`에는 직접 커밋하지 않고, �
 | 스프린트 | 브랜치 | 범위 | 상태 |
 |----------|--------|------|------|
 | SPRINT-00 | `feature/sprint-00-setup` | 개발 계획, 결정 기록, 환경 | 완료 (병합 대기) |
-| SPRINT-01 | `feature/sprint-01-basic-control` | 입력 검증·신선도, 시동, 운전자 명령, 차속 자동 잠금 (SWR 15개 + NFR 2개) | 7단계 완료, 사용자 확인 대기 |
+| SPRINT-01 | `feature/sprint-01-basic-control` | 입력 검증·신선도, 시동, 운전자 명령, 차속 자동 잠금 (SWR 15개 + NFR 2개) | 사용자 승인 (2026-12-11, `Confirm.md`), develop 병합 대기 |
 | SPRINT-02 | – | 충돌·접근 위험·화재 등 안전 우선순위 | 예정 |
 | SPRINT-03 | – | 상태·이력 조회, Web 시뮬레이터, 전체 SW 검증 | 예정 |

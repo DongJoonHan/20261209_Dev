@@ -297,7 +297,7 @@ OEM 질의는 `docs/00_project/oem_queries.md`에서 관리하며, 답변 전에
 | OI-12 | 필드 단위 유효성 판정 수용 여부 | OQ-015, DEC-019, SWR-007, SWR-022 | OEM-A SW Requirements Owner | 열림 (필드 단위로 적용) |
 | OI-13 | 운전자 명령의 수명과 결과 보고 방식 | OQ-016, DEC-015, DEC-018, SWR-004, SWR-034 | OEM-A SW Requirements Owner | 열림 (이벤트, command_result로 적용) |
 | OI-14 | 스냅샷 시각의 범위·역전·미래 값 처리와 시작 기준 시각 | OQ-017, DEC-017, SWR-032 | OEM-A SW Requirements Owner | 열림 (무효 처리로 적용) |
-| OI-15 | 리뷰 결함 조치로 추가한 "제안" 결정 DEC-015~023의 사용자 확인 | DEC-015~023 | 사용자 | 열림 |
+| OI-15 | 리뷰 결함 조치로 추가한 "제안" 결정 DEC-015~023의 사용자 확인 | DEC-015~023 | 사용자 | 닫힘 (2026-12-11 사용자 승인, DEC-015~019 잠정) |
 
 ## 7. 추적성
 

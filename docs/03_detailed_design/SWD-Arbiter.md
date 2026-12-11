@@ -65,7 +65,7 @@ RETURN result
 | Rule_DriverCommand | 11 | `command->present AND command->valid AND command->door[door]` | action LOCK → LOCK, UNLOCK → RELEASE | DRIVER_COMMAND | 5 | SWR-001, SWR-002 |
 | Rule_NoChange | 12 | 항상 | HOLD | NO_CHANGE | 1 | SWR-030 |
 
-설계 결정 D-ARB-01: 시작 창(200 ms)이 지났는데 유효 스냅샷이 한 번도 없으면(validity NONE) reason_code를 INPUT_STALE로 한다(“유효 입력이 200 ms 넘게 없음”과 같은 의미). SRS 3.4가 이 경우를 따로 정하지 않아 정했고, OI-15(사용자 확인)에 함께 보고한다.
+설계 결정 D-ARB-01: 시작 창(200 ms)이 지났는데 유효 스냅샷이 한 번도 없으면(validity NONE) reason_code를 INPUT_STALE로 한다(“유효 입력이 200 ms 넘게 없음”과 같은 의미). SRS 3.4가 이 경우를 따로 정하지 않아 정했고, OI-15(사용자 확인)에 함께 보고한다. 사용자 승인: "스프린트 1 승인해. 결정 사항도 모두 승인" (2026-12-11).
 
 순위 7 이하 규칙은 순위 4가 적용되지 않을 때(validity VALID)만 도달하므로, 사용하는 입력 값은 유효하다.
 
