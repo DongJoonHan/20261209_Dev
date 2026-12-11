@@ -1,0 +1,24 @@
+@startuml act_arbiter_evaluate
+start
+:ctx = {input, command}; reason = REASON_COUNT;
+repeat :door = LEFT, RIGHT;
+  :ArbiterRules_DecideDoor (first applicable rule:
+  4 input unusable, 7 ignition off, 10 speed >= 3.0,
+  11 driver command, 12 no change);
+  :apply action to s_prev[door] (HOLD keeps);
+  :reason = min(reason, door reason);
+repeat while (more doors?)
+:state by SRS 3.3 (INIT, FAULT, DEGRADED, OFF, NORMAL);
+if (command present?) then (no)
+  :NONE;
+elseif (command valid?) then (no)
+  :INVALID;
+elseif (applied doors == 0?) then (yes)
+  :REJECTED;
+elseif (applied == addressed?) then (yes)
+  :APPLIED;
+else
+  :PARTIAL;
+endif
+stop
+@enduml

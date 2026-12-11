@@ -1,0 +1,20 @@
+@startuml modules
+' SWD 0.1 - module structure (SPRINT-01)
+package "COMP-ChildLock" {
+  [MOD-ChildLock\nchildlock.c] as CL
+}
+package "COMP-InputValidator" {
+  [MOD-InputValidator\ninput_validator.c] as IV
+  [MOD-FieldCheck\nfield_check.c] as FC
+  [MOD-Freshness\nfreshness.c] as FR
+}
+package "COMP-Arbiter" {
+  [MOD-Arbiter\narbiter.c] as AR
+  [MOD-ArbiterRules\narbiter_rules.c] as RU
+}
+CL --> IV : input_validator_if.h
+CL --> AR : arbiter_if.h
+IV --> FC : field_check.h
+IV --> FR : freshness.h
+AR --> RU : arbiter_rules.h
+@enduml
