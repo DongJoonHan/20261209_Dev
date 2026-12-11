@@ -58,6 +58,7 @@
 
 - 스프린트의 7단계가 모두 끝나면 **반드시 사용자에게 확인을 요청**합니다. 확인받기 전에는 다음 스프린트를 시작하지 않고, 스프린트 브랜치를 `develop`에 병합하지 않습니다.
 - 확인 요청 시 보고 내용: 스프린트 범위(요구사항 ID), 산출물 목록, 리뷰 ID와 결론, 테스트 결과와 커버리지(TDD/단위/통합/시스템 각각), 정적분석·메트릭·주석률 결과, 남은 이슈.
+- **품질 대시보드**: 확인을 요청하기 전에 `python tools/dashboard/dashboard.py --refresh --open`으로 모든 테스트와 품질 게이트를 다시 실행하고 대시보드(`build/dashboard/SPRINT-nn/index.html`)를 열어 사용자에게 보여 줍니다. 보고의 수치는 이 실행 결과를 씁니다. 사용자 확인을 `Confirm.md`에 기록하면 Hook(`.claude/hooks/sprint_dashboard.py`)이 그 스프린트의 최종 대시보드를 다시 만들어 엽니다.
 - 사용자가 확인하면 `Confirm.md`에 아래 형식으로 **증빙**을 추가합니다. 사용자의 명시적인 답변 없이 확인 기록을 만들지 않습니다.
 
 ```markdown
@@ -194,6 +195,7 @@
 | 품질 게이트 (Cppcheck, Lizard, CLOC, 코딩 규칙·주석 항목) | `docker/run.ps1 python3 .claude/skills/aspice-sw-implementation/tools/quality_gate.py` → `build/quality/summary.md` |
 | MC/DC 입력 생성 (CBMC) | `docker/run.ps1 python3 .claude/skills/aspice-sw-unit-test/tools/cbmc_mcdc.py --function <함수> <소스.c> -I <dir>` → `build/cbmc/<함수>.txt` |
 | API 문서 | `docker/run.ps1 doxygen` → `build/doxygen/html/index.html` |
+| 품질 대시보드 (호스트 Python, 표준 라이브러리만) | `python tools/dashboard/dashboard.py [--refresh] [--open]` → `build/dashboard/SPRINT-nn/index.html` (`--refresh`는 위 테스트 4종과 품질 게이트를 Docker에서 다시 실행) |
 | 컴포넌트 의존성 | `docker/run.ps1 python3 .claude/skills/aspice-sw-architecture/tools/check_dependencies.py src` |
 | 테스트 등록 | `test/<kind>/CMakeLists.txt`에 `add_sw_test(NAME … SOURCES … TESTS … [FAKES …])` (`cmake/SwTest.cmake`) |
 
@@ -231,8 +233,9 @@ docs/01_requirements ~ 06_sw_verification, docs/reviews, docs/traceability.md
 src/<component>/            # 컴포넌트별 C 소스, 공개 인터페이스 *_if.h
 src/common/Std_Types.h
 test/tdd/  test/unit/  test/integration/  test/system/  test/fakes/
-build/tdd/  build/unit/  build/integration/  build/system/   # 결과·커버리지 (git 제외)
+build/tdd/  build/unit/  build/integration/  build/system/  build/quality/  build/dashboard/   # 결과·커버리지·대시보드 (git 제외)
 sim/web/                    # Web 시뮬레이터 Python 래퍼 (스프린트 3)
+tools/dashboard/             # 테스트·정적 분석 품질 대시보드 (Python, 테스트: test_dashboard.py)
 docker/Dockerfile  Doxyfile
 Confirm.md  PROMPT.md
 ```

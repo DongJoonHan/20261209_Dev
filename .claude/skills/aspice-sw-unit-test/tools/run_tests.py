@@ -124,6 +124,7 @@ def coverage(build: Path, report: Path) -> tuple[dict, list[str]]:
     run(["llvm-cov", "show", *common, "-show-mcdc", "-show-branches=count", "-format=html",
          f"-output-dir={report / 'html'}", *sources], capture_output=True)
     exp = run(["llvm-cov", "export", *common, "-summary-only", *sources], capture_output=True)
+    (report / "coverage.json").write_text(exp.stdout, encoding="utf-8")  # per-file summary (dashboard)
     totals = json.loads(exp.stdout)["data"][0]["totals"]
     gaps = extract_gaps(show.stdout, sources[0] if len(sources) == 1 else "")
     (report / "coverage_gaps.txt").write_text("\n".join(gaps) + "\n", encoding="utf-8")
