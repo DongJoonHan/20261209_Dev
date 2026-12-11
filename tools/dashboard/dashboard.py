@@ -46,16 +46,21 @@ def refresh(root: Path, sprint: str) -> bool:
         if kind == "system" and scope.is_file():
             args += ["--scope", scope.relative_to(root).as_posix()]
         rc = docker(root, *args)
-        ok = ok and rc in (0, 1)   # 1 = targets not met: still a result to show
+        ok = ok and rc in (0, 1, 2)   # 1 test failure, 2 target missed: still results to show; 3 = error
     rc = docker(root, "python3", ".claude/skills/aspice-sw-implementation/tools/quality_gate.py")
-    return ok and rc in (0, 1)
+    return ok and rc in (0, 1)        # 1 = a check failed
 
 
-def write(out: Path, pages: dict[str, str]) -> None:
-    """Write the pages and copy the static assets."""
+def write(out: Path, pages: dict[str, str], levels: list) -> None:
+    """Write the pages, the static assets and a copy of each llvm-cov HTML report (self-contained folder)."""
     (out / "assets").mkdir(parents=True, exist_ok=True)
     for name in ("style.css", "app.js"):
         shutil.copyfile(HERE / "static" / name, out / "assets" / name)
+    for lv in levels:
+        target = out / "coverage" / lv.kind
+        shutil.rmtree(target, ignore_errors=True)
+        if lv.html_report:
+            shutil.copytree(lv.html_report, target)
     for name, html in pages.items():
         (out / name).write_text(html, encoding="utf-8", newline="\n")
 
@@ -76,7 +81,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     d = collect(root, sprint)
     out = (args.out or root / "build" / "dashboard" / sprint).resolve()
-    write(out, render_all(d))
+    write(out, render_all(d), d.levels)
     gs = goals(d)
     for g in gs:
         print(f"  [{ {'ok': 'OK  ', 'fail': 'FAIL', 'na': 'N/A '}[g.state] }] {g.label}: {g.value} ({g.detail})")

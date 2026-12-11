@@ -196,6 +196,7 @@
 | MC/DC 입력 생성 (CBMC) | `docker/run.ps1 python3 .claude/skills/aspice-sw-unit-test/tools/cbmc_mcdc.py --function <함수> <소스.c> -I <dir>` → `build/cbmc/<함수>.txt` |
 | API 문서 | `docker/run.ps1 doxygen` → `build/doxygen/html/index.html` |
 | 품질 대시보드 (호스트 Python, 표준 라이브러리만) | `python tools/dashboard/dashboard.py [--refresh] [--open]` → `build/dashboard/SPRINT-nn/index.html` (`--refresh`는 위 테스트 4종과 품질 게이트를 Docker에서 다시 실행) |
+| CI (Jenkins, 10분마다) | 저장소의 `Jenkinsfile`: 위 테스트 4종, 품질 게이트, 대시보드를 실행하고 JUnit, Warnings NG, HTML Publisher로 게시 (README 9장) |
 | 컴포넌트 의존성 | `docker/run.ps1 python3 .claude/skills/aspice-sw-architecture/tools/check_dependencies.py src` |
 | 테스트 등록 | `test/<kind>/CMakeLists.txt`에 `add_sw_test(NAME … SOURCES … TESTS … [FAKES …])` (`cmake/SwTest.cmake`) |
 
@@ -236,6 +237,7 @@ test/tdd/  test/unit/  test/integration/  test/system/  test/fakes/
 build/tdd/  build/unit/  build/integration/  build/system/  build/quality/  build/dashboard/   # 결과·커버리지·대시보드 (git 제외)
 sim/web/                    # Web 시뮬레이터 Python 래퍼 (스프린트 3)
 tools/dashboard/             # 테스트·정적 분석 품질 대시보드 (Python, 테스트: test_dashboard.py)
+tools/ci/  Jenkinsfile       # Jenkins CI 파이프라인과 보고서 변환 (JUnit, Warnings NG)
 docker/Dockerfile  Doxyfile
 Confirm.md  PROMPT.md
 ```

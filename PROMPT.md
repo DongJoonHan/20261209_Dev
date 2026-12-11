@@ -122,3 +122,11 @@
 ### 2026-12-11 · 스프린트 1 승인
 - **프롬프트:** 스프린트 1 승인해. 결정 사항도 모두 승인
 - **답변 요약:** `Confirm.md`에 SPRINT-01 확인(승인, 대상 커밋 3e8fb39, 답변 원문, 결과 요약)을 기록함. 결정 기록에서 DEC-020~023, DEC-025를 승인으로, OEM 질의가 걸린 DEC-015~019를 잠정(사용자 승인, OEM 답변에 따라 변경 가능)으로 바꾸고, SRS OI-15를 닫고, SWD-Arbiter의 D-ARB-01에 승인을 적음. 함수 단위 코드 리뷰 완료 표시는 요청에 없어 `@par Review`는 미완료로 둠. 확인 기록 Hook으로 SPRINT-01 최종 대시보드를 엶. README 진행 상황을 갱신하고 스프린트 1 브랜치에 커밋함. push와 develop 병합 PR은 사용자에게 확인을 요청함.
+
+### 2026-12-11 · 스프린트 브랜치 push와 develop 병합
+- **프롬프트:** 3번까지 진행해.
+- **답변 요약:** 확인 기록 커밋(9848737)을 push함. PR 생성에 필요한 GitHub CLI 설치가 자동 승인 정책에 막혀 사용자가 직접 `winget install GitHub.cli`와 `gh auth login --web`을 실행함. 이어서 PR #1(feature/sprint-00-setup → develop)을 만들어 병합(826bc76)하고, PR #2(feature/sprint-01-basic-control → develop)를 만들어 병합(b1abbca)함. 병합 방식은 merge commit, 원격 브랜치는 지우지 않음. 이 기록은 병합 뒤에 추가되어 아직 커밋되지 않음.
+
+### 2026-12-11 · Jenkins 연결
+- **프롬프트:** # Jenkins 연결 — 이 프로젝트를 이 PC에 있는 Jenkins 에서 매 10분마다 실행할거야. Jenkinsfile 을 만들고, 이 파일에 따라 빌드와 대시보드 생성하도록 해줘. 대시보드는 jenkins 내에서 링크로 열릴 수 있도록 해줘. Warnings, Junit Report 등을 이용해서 테스트, 정적분석, Lizard 등의 결과를 Jenkins 내에서 표시해줘. 필요한 플러그인은 네가 다운받아도 되고, Jenkins 권한은 jenkins 폴더 내의 .env 파일에 있어. Jenkins는 Docker에서 실행되고 있어.
+- **답변 요약:** `feature/jenkins-ci` 브랜치에 Jenkinsfile(10분마다: TDD·단위·통합·시스템 테스트, 품질 게이트, 도구 자체 테스트, 대시보드; 명령은 호스트 Docker 소켓으로 `claudecodeclang`을 `--volumes-from jenkins`로 실행)과 `tools/ci/ci_reports.py`(수준별 JUnit, Warnings NG 이슈: Lizard, CLOC, 코딩 규칙)를 추가하고, 품질 게이트가 cppcheck.xml을 남기게 함. 대시보드는 Jenkins 작업 공간 경로, Jenkins 환경 변수의 브랜치·커밋, llvm-cov HTML 동봉을 지원하게 고침. Jenkins(D:/Childlock/jenkins)에 Docker CLI, 소켓 연결, HTML Publisher·Job DSL 플러그인, 대시보드용 CSP, JCasC Multibranch 작업 `20261209_Dev`(develop, feature/*)를 추가하고 재시작함. 빌드 #2 SUCCESS: 테스트 156개 통과, Cppcheck·Lizard·CLOC·코딩 규칙 0건, 사이드바 '품질 대시보드' 링크 동작 확인. README 9장과 CLAUDE.md에 반영하고 커밋·push함. develop 병합은 사용자 확인 대기.

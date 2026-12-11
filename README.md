@@ -15,6 +15,7 @@
 6. [품질 대시보드](#6-품질-대시보드)
 7. [품질 기준](#7-품질-기준)
 8. [브랜치 전략과 진행 상황](#8-브랜치-전략과-진행-상황)
+9. [Jenkins CI](#9-jenkins-ci)
 
 ---
 
@@ -64,6 +65,8 @@ test/system/            시스템 테스트 (SWE.6)
 test/fakes/ test/support/   테스트용 fake, 입력 생성 도우미
 docs/                   A-SPICE 산출물 (00_project ~ 06_sw_verification, reviews, traceability.md)
 tools/dashboard/        품질 대시보드 (Python)
+tools/ci/               Jenkins 보고서 변환 (JUnit, Warnings NG)
+Jenkinsfile             Jenkins 파이프라인 (10분마다 실행)
 cmake/  CMakeLists.txt  빌드 설정 (add_sw_test)
 docker/                 빌드 환경 이미지 (Dockerfile, run.sh, run.ps1)
 .claude/                작업 스킬, 리뷰어 에이전트, Hook
@@ -219,3 +222,53 @@ Gitflow를 따릅니다. `main`과 `develop`에는 직접 커밋하지 않고, �
 | SPRINT-01 | `feature/sprint-01-basic-control` | 입력 검증·신선도, 시동, 운전자 명령, 차속 자동 잠금 (SWR 15개 + NFR 2개) | 사용자 승인 (2026-12-11, `Confirm.md`), develop 병합 대기 |
 | SPRINT-02 | – | 충돌·접근 위험·화재 등 안전 우선순위 | 예정 |
 | SPRINT-03 | – | 상태·이력 조회, Web 시뮬레이터, 전체 SW 검증 | 예정 |
+
+## 9. Jenkins CI
+
+이 PC의 Docker에서 실행되는 Jenkins(`http://localhost:8080`)가 저장소의 [`Jenkinsfile`](Jenkinsfile)에 따라 **10분마다** 빌드, 테스트, 정적 분석, 대시보드 생성을 실행합니다.
+
+### 9.1 파이프라인
+
+| 단계 | 내용 |
+|------|------|
+| Prepare | 빌드 이미지 `claudecodeclang` 확인, 이전 결과 삭제 |
+| TDD / Unit / Integration / System | `run_tests.py <kind>` (시스템은 가장 최근 스프린트 범위 `scope_SPRINT-nn.txt`로 판정) |
+| Quality gate | `quality_gate.py` (Cppcheck, Lizard, CLOC, 코딩 규칙) |
+| Tool self-tests | 대시보드와 CI 변환 도구의 단위 테스트 |
+| post (항상) | `tools/ci/ci_reports.py`로 보고서 변환, `dashboard.py`로 대시보드 생성, Jenkins에 게시 |
+
+- 모든 명령은 Jenkins 컨테이너가 호스트 Docker 소켓으로 띄운 `claudecodeclang` 컨테이너에서 실행됩니다. 이때 `--volumes-from jenkins`로 같은 작업 공간을 씁니다.
+- 빌드 결과: 모든 목표 달성 = SUCCESS(파랑), 테스트 실패나 목표 미달·위반 = UNSTABLE(노랑), 빌드·도구 오류 = FAILURE(빨강)
+
+### 9.2 Jenkins에서 보는 결과
+
+| 화면 (빌드 페이지 왼쪽 메뉴) | 플러그인 | 내용 |
+|------------------------------|----------|------|
+| **품질 대시보드** | HTML Publisher | 6장의 대시보드 전체 (llvm-cov 상세 리포트 포함). 작업 페이지의 링크는 마지막 빌드의 대시보드를 엽니다 |
+| Test Result / Test Result Trend | JUnit | TDD·단위·통합·시스템 테스트 전체. 패키지 이름이 수준(`tdd`, `unit`, `integration`, `system`)입니다 |
+| CppCheck Warnings | Warnings NG | Cppcheck 위반 (`build/quality/cppcheck.xml`) |
+| Lizard | Warnings NG | 순환 복잡도 10 초과, 함수 길이 50라인 초과 함수 |
+| CLOC 주석률 | Warnings NG | 주석률 20% 미만 파일 |
+| 코딩 규칙 | Warnings NG | CR-02~04, DOC-01 위반 |
+
+Warnings NG의 각 도구는 위반이 1건이라도 있으면 빌드를 UNSTABLE로 표시합니다. 빌드마다 `summary.md`, `build/quality/`, `build/ci/`를 아티팩트로 보관합니다.
+
+### 9.3 Jenkins 구성
+
+Jenkins 설정은 저장소 밖 `D:\Childlock\jenkins`에 있습니다. 관리자 계정이 든 `.env` 파일이 있어 저장소에 넣지 않습니다.
+
+| 파일 | 내용 |
+|------|------|
+| `Dockerfile` | `jenkins/jenkins:lts-jdk21` + Docker CLI, 플러그인 설치, 대시보드용 CSP 설정(자체 스크립트·스타일만 허용) |
+| `plugins.txt` | Pipeline, Git, JUnit, Warnings NG, HTML Publisher, Job DSL, JCasC 등 |
+| `compose.yaml` | 컨테이너 `jenkins`, 포트 8080, 볼륨 `jenkins_home`, 호스트 Docker 소켓 연결 |
+| `casc.yaml` | JCasC: 보안, 관리자 계정, Multibranch 작업 `20261209_Dev` 정의 (Job DSL) |
+
+- 작업 `20261209_Dev`는 GitHub 저장소의 `develop`, `feature/*` 브랜치 중 Jenkinsfile이 있는 브랜치를 자동으로 찾아 빌드합니다. 브랜치 검색과 빌드 모두 10분 간격입니다.
+- Jenkins 설정을 바꾼 뒤 다시 적용하는 명령:
+  ```bash
+  cd D:/Childlock/jenkins
+  docker compose up -d --build
+  ```
+- 빌드 이미지 `claudecodeclang`은 호스트에 있어야 합니다(4장).
+
