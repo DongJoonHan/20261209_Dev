@@ -102,3 +102,7 @@
 ### 2026-12-11 · 진행 상황 확인
 - **프롬프트:** 현재 진행 상황은?
 - **답변 요약:** 스프린트 1의 SWE.1 산출물 작성은 끝났고, 리뷰어가 리뷰 기록(REV-001)을 작성했지만 아직 실행 중이라 결과를 받지 못했다고 안내함.
+
+### 2026-12-11 · Jenkins 설치 (Docker)
+- **프롬프트:** 이 PC에 Docker 있어. 여기에 Jenkins 설치하고 기본 설정까지 해줘. 계정 알려주고.
+- **답변 요약:** `D:\Childlock\jenkins`에 Dockerfile, plugins.txt, casc.yaml(JCasC), compose.yaml, .env를 만들어 Jenkins LTS(JDK 21)를 컨테이너 `jenkins`로 실행함(포트 8080, 50000, 볼륨 `jenkins_jenkins_home`). 설치 마법사를 건너뛰고 관리자 계정 `admin`, 행렬 권한, 시간대 Asia/Seoul, 기본 플러그인을 설정함. 비밀번호는 .env에 둠. 첫 기동 때 JCasC crumbIssuer 설정 오류를 고쳐 다시 시작했고, 로그인, 관리 화면 접근, 잘못된 비밀번호 거부(401), 익명 접근 거부(403), 플러그인 100개 활성을 확인함.
