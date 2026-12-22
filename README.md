@@ -5,6 +5,10 @@
 > 상위 입력인 OEM 요구사항 사양서(`OEM_Req/`)는 외부 공개가 제한된 문서라 저장소에 포함하지 않습니다.
 > 프로젝트 규칙(절차, 품질 기준, 브랜치 전략, ID 규칙)의 기준 문서는 [`CLAUDE.md`](CLAUDE.md)입니다.
 
+## 구성도
+<img width="433" height="978" alt="image" src="https://github.com/user-attachments/assets/d394a24d-807d-4cfb-aecc-6b328808e530" />
+
+
 ## 목차
 
 1. [SW 개요](#1-sw-개요)
