@@ -1,0 +1,100 @@
+전자식 차일드락 제어 SW 이용 조건
+Electronic Child Lock Control Software — Proprietary License
+
+Copyright © 2026 한동준 (DongJoon Han, @DongJoonHan). All Rights Reserved.
+
+한국어
+
+1. 적용 대상
+
+이 조건은 한동준이 저작재산권을 보유한 이 저장소의 자료에 적용됩니다.
+소스 코드와 스크립트 외에 요구사항 명세서와 설계서도 포함합니다.
+시험 코드와 결과, 프로젝트에서 작성한 서식에도 같은 조건이 적용됩니다.
+명시적으로 허락하지 않은 권리는 저작재산권자가 보유합니다.
+
+2. 상업적 이용 금지
+
+상업적 목적으로 이 자료의 전부 또는 일부를 이용할 수 없습니다.
+상용 제품이나 서비스 개발, 유료 교육과 컨설팅, 판매용 자료 제작에
+이용하는 행위를 금지합니다. 기업 내부 업무나 사내 교육에 이용하는 행위도
+별도의 비용을 받는지와 관계없이 금지합니다.
+
+3. 비상업적 이용에 필요한 사전 허락
+
+비상업적 목적으로 이용하려면 한동준의 명시적인 서면 허락을 미리 받아야 합니다.
+개인 학습과 연구, 무료 교육에도 같은 조건이 적용됩니다.
+허락받은 범위 안에서만 자료의 전부 또는 일부를 복제, 실행, 수정하거나
+재배포할 수 있습니다. 수정본을 배포할 때도 배포 허락을 받아야 합니다.
+
+4. 허락 신청과 효력
+
+아래 GitHub 프로필에 기재된 이메일 주소로 이용할 자료와 이용 목적을 알려 주세요.
+수정이나 재배포를 계획한다면 그 범위도 함께 적어 주세요.
+
+https://github.com/DongJoonHan
+
+이메일로 받은 명시적인 허락도 서면 허락으로 인정합니다.
+허락을 신청했더라도 승인 답변을 받기 전에는 자료를 이용할 수 없습니다.
+허락받은 사람이나 기관만 명시된 목적과 범위 안에서 이용할 수 있습니다.
+
+5. 예외와 제3자 자료
+
+법령에 따라 별도 허락 없이 할 수 있는 행위와 GitHub 이용약관이 허용하는
+행위에는 위 제한을 적용하지 않습니다. 여기에는 GitHub에서 공개 저장소를
+열람하거나 포크하는 행위가 포함됩니다.
+
+제3자 자료에는 각 권리자가 정한 조건이 적용됩니다. 아래 두 디렉터리는
+이 라이선스의 적용 대상에서 제외합니다.
+
+- .claude/skills/test-driven-development/ (MIT, 해당 디렉터리의 LICENSE 참조)
+- .claude/skills/swe6-test-case-generator/ (동봉된 도구 포함)
+
+
+English
+
+1. Scope
+
+These terms apply to the code and documentation in this repository for which
+DongJoon Han holds the economic rights. They cover source code and scripts,
+requirements and design documents, test code and results, and templates
+created for the project. DongJoon Han reserves all rights not expressly granted.
+
+2. Commercial use prohibited
+
+You may not use any part of these materials for commercial purposes. Prohibited
+uses include developing commercial products or services, providing paid training
+or consulting, and preparing materials for sale. Companies may not use the
+materials for internal operations or staff training, even if no fee is charged.
+
+3. Prior permission for noncommercial use
+
+You must obtain explicit written permission from DongJoon Han before any
+noncommercial use, including personal study, research and free training.
+Permission must cover each intended use of all or part of the materials,
+including copying, running, modifying or redistributing them. This requirement
+also applies to distributing modified versions.
+
+4. Permission requests and scope of approval
+
+Email the address listed on the GitHub profile below. Identify the materials
+you want to use and explain your purpose. Describe any planned modifications
+or redistribution.
+
+https://github.com/DongJoonHan
+
+Explicit approval by email counts as written permission. An unanswered
+request does not grant permission. Only the person or organization named in
+the approval may use the materials, and only for the purposes and within the
+limits specified in that approval.
+
+5. Exceptions and third-party materials
+
+These restrictions do not limit acts permitted without authorization under
+applicable law or rights granted under the GitHub Terms of Service, including
+viewing and forking this public repository on GitHub.
+
+Third-party materials remain subject to their respective owners' terms.
+This license excludes both directories below.
+
+- .claude/skills/test-driven-development/ (MIT, see LICENSE in that directory)
+- .claude/skills/swe6-test-case-generator/ (including bundled tools)

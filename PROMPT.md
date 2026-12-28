@@ -130,3 +130,7 @@
 ### 2026-12-11 · Jenkins 연결
 - **프롬프트:** # Jenkins 연결 — 이 프로젝트를 이 PC에 있는 Jenkins 에서 매 10분마다 실행할거야. Jenkinsfile 을 만들고, 이 파일에 따라 빌드와 대시보드 생성하도록 해줘. 대시보드는 jenkins 내에서 링크로 열릴 수 있도록 해줘. Warnings, Junit Report 등을 이용해서 테스트, 정적분석, Lizard 등의 결과를 Jenkins 내에서 표시해줘. 필요한 플러그인은 네가 다운받아도 되고, Jenkins 권한은 jenkins 폴더 내의 .env 파일에 있어. Jenkins는 Docker에서 실행되고 있어.
 - **답변 요약:** `feature/jenkins-ci` 브랜치에 Jenkinsfile(10분마다: TDD·단위·통합·시스템 테스트, 품질 게이트, 도구 자체 테스트, 대시보드; 명령은 호스트 Docker 소켓으로 `claudecodeclang`을 `--volumes-from jenkins`로 실행)과 `tools/ci/ci_reports.py`(수준별 JUnit, Warnings NG 이슈: Lizard, CLOC, 코딩 규칙)를 추가하고, 품질 게이트가 cppcheck.xml을 남기게 함. 대시보드는 Jenkins 작업 공간 경로, Jenkins 환경 변수의 브랜치·커밋, llvm-cov HTML 동봉을 지원하게 고침. Jenkins(D:/Childlock/jenkins)에 Docker CLI, 소켓 연결, HTML Publisher·Job DSL 플러그인, 대시보드용 CSP, JCasC Multibranch 작업 `20261209_Dev`(develop, feature/*)를 추가하고 재시작함. 빌드 #2 SUCCESS: 테스트 156개 통과, Cppcheck·Lizard·CLOC·코딩 규칙 0건, 사이드바 '품질 대시보드' 링크 동작 확인. README 9장과 CLAUDE.md에 반영하고 커밋·push함. develop 병합은 사용자 확인 대기.
+
+### 2026-12-28 · 프로젝트 이용 조건 적용
+- **프롬프트:** 적용해
+- **답변 요약:** 루트에 한영 `LICENSE`를 추가하고 `README.md` 상단에 이용 조건을 안내함. 상업적 이용을 금지하고 비상업적 이용에는 사전 서면 허락을 요구함. 법령과 GitHub 이용약관이 허용하는 행위 및 제3자 자료는 예외로 명시함.
