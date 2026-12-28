@@ -1,5 +1,12 @@
 # 전자식 차일드락 제어 SW
 
+> [!IMPORTANT]
+> **상업적 이용을 금지합니다.** 개인 학습이나 연구 등 비상업적 이용에도 한동준의 사전 서면 허락이 필요합니다.
+> [이용 조건과 예외](LICENSE)를 확인한 뒤 [GitHub 프로필](https://github.com/DongJoonHan)에 기재된 이메일로 허락을 신청하세요.
+>
+> **Commercial use is prohibited.** Noncommercial use requires prior written permission from DongJoon Han.
+> See the [terms and exceptions](LICENSE) and email the address on [his GitHub profile](https://github.com/DongJoonHan) to request permission.
+
 차량 뒷좌석 도어의 전자식 차일드락을 제어하는 SW입니다. **A-SPICE 4.0 SW 개발 프로세스(SWE.1~SWE.6)**에 따라 **Agile 스프린트**로 개발하며, 안전 관련 컴포넌트는 **ISO 26262 ASIL B**를 기준으로 합니다. 구현 언어는 **C11**입니다.
 
 > 상위 입력인 OEM 요구사항 사양서(`OEM_Req/`)는 외부 공개가 제한된 문서라 저장소에 포함하지 않습니다.
